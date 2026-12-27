@@ -60,7 +60,7 @@ export const TodayTodoList: React.FC<Props> = ({
           return (
             <div
               key={task.id}
-              className={`min-h-[56px] px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2.5 transition-colors ${
+              className={`px-3.5 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
                 isNext ? 'bg-[var(--surface-elevated)]/65' : ''
               }`}
             >
@@ -70,7 +70,7 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onToggleTask(task.id);
                 }}
-                className="w-10 h-10 flex items-center justify-center shrink-0 text-[var(--text-muted)] hover:text-[var(--accent-text)] active:scale-95 transition-all"
+                className="w-9 h-9 flex items-center justify-center shrink-0 text-[var(--text-muted)] hover:text-[var(--accent-text)] active:scale-95 transition-all"
                 aria-label={`Mark ${task.title} complete`}
               >
                 <Circle className="w-5 h-5" />
@@ -82,7 +82,7 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onOpenTask(task);
                 }}
-                className="flex-1 min-w-0 text-left py-0.5 active:scale-[0.99] transition-all"
+                className="flex-1 min-w-0 text-left active:scale-[0.99] transition-all"
               >
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[11px] font-semibold text-[#00F0FF] tabular-nums shrink-0">
@@ -94,7 +94,7 @@ export const TodayTodoList: React.FC<Props> = ({
                     </span>
                   )}
                 </div>
-                <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{task.title}</div>
+                <div className="text-sm font-semibold leading-snug line-clamp-2 mt-0.5">{task.title}</div>
                 <div className="text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">{task.subtitle}</div>
               </button>
 
@@ -104,7 +104,7 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onOpenTask(task);
                 }}
-                className={`min-h-[40px] px-3 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-all ${
+                className={`w-[74px] h-10 rounded-xl text-xs font-bold shrink-0 inline-flex items-center justify-center active:scale-95 transition-all ${
                   isNext
                     ? 'bg-[#C6FF00] text-black'
                     : 'bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text)]'

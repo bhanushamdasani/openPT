@@ -42,7 +42,8 @@ import {
   DownloadCloud,
   WifiOff,
   Settings,
-  Sun
+  Sun,
+  ArrowLeft
 } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -62,10 +63,31 @@ function getInitialTabFromUrl(): PageId {
   if (typeof window === 'undefined') return 'dashboard';
   const tab = new URLSearchParams(window.location.search).get('tab');
   if (tab === 'workout') return 'workout-planner';
+  if (tab === 'active-workout') return 'active-workout';
   if (tab === 'diet') return 'diet-planner';
   if (tab === 'sleep') return 'sleep-recovery';
   if (tab === 'weight') return 'analytics';
+  if (tab === 'settings') return 'profile-settings';
   return 'dashboard';
+}
+
+function pageToUrl(pageId: PageId): string {
+  switch (pageId) {
+    case 'workout-planner':
+      return '/?tab=workout';
+    case 'active-workout':
+      return '/?tab=active-workout';
+    case 'diet-planner':
+      return '/?tab=diet';
+    case 'sleep-recovery':
+      return '/?tab=sleep';
+    case 'analytics':
+      return '/?tab=weight';
+    case 'profile-settings':
+      return '/?tab=settings';
+    default:
+      return '/';
+  }
 }
 
 export function App() {
@@ -78,6 +100,15 @@ export function App() {
   useEffect(() => {
     loadAppState().then((loaded) => setState(loaded));
 
+    const initial = getInitialTabFromUrl();
+    window.history.replaceState({ page: initial }, '', pageToUrl(initial));
+
+    const onPopState = (e: PopStateEvent) => {
+      const target = (e.state?.page as PageId | undefined) ?? getInitialTabFromUrl();
+      setPage(target);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
     const onBeforeInstall = (e: Event) => {
@@ -85,10 +116,12 @@ export function App() {
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
 
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => {
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
@@ -100,7 +133,7 @@ export function App() {
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', state.theme === 'dark' ? '#14161A' : '#F4F5F7');
+      metaTheme.setAttribute('content', state.theme === 'dark' ? '#040407' : '#F4F5F7');
     }
     const timer = window.setTimeout(() => {
       saveAppState(state).then((ok) => setSaveError(!ok));
@@ -154,8 +187,22 @@ export function App() {
 
   const navigate = (nextPage: PageId) => {
     haptic('tap');
+    if (nextPage === page) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    window.history.pushState({ page: nextPage }, '', pageToUrl(nextPage));
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const goBack = () => {
+    haptic('tap');
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      navigate('dashboard');
+    }
   };
 
   const handleStartWorkout = (dayIndex: number) => {
@@ -430,10 +477,22 @@ export function App() {
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
       {/* Minimal Top Bar */}
       <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
-            <OpenPTLogo size="sm" />
-          </button>
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            {page !== 'dashboard' && (
+              <button
+                type="button"
+                onClick={goBack}
+                className="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] hover:border-[var(--text-muted)]/50 active:scale-95 transition-all shrink-0"
+                aria-label="Go back"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
+              <OpenPTLogo size="sm" />
+            </button>
+          </div>
 
           {/* Desktop 5 Core Tabs */}
           <nav className="hidden md:flex items-center gap-1 rounded-full bg-[var(--surface)] border border-[var(--border)] p-1">
@@ -446,7 +505,7 @@ export function App() {
                   onClick={() => navigate(t.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
                     active
-                      ? 'bg-[#C8F135] text-black'
+                      ? 'bg-[#C6FF00] text-black'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >

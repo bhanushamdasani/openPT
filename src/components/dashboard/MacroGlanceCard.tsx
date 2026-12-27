@@ -30,7 +30,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
 
   return (
     <div className="card p-5 sm:p-6 space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between h-8">
         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
           Fuel &amp; Hydration
         </span>
@@ -40,7 +40,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
             haptic('tap');
             onOpenAnalytics();
           }}
-          className="min-h-[36px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
+          className="h-8 px-2 -mr-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
         >
           Analytics <ArrowRight className="w-3.5 h-3.5" />
         </button>

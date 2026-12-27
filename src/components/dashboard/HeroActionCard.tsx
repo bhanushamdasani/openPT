@@ -42,14 +42,14 @@ export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) 
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => {
             haptic('success');
             onQuickLog(task);
           }}
-          className="min-h-[44px] w-full rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all shadow-sm px-3"
+          className="h-11 w-full rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all shadow-sm px-3"
         >
           <Check className="w-4 h-4 shrink-0" /> <span className="truncate">{actionLabel}</span>
         </button>
@@ -60,7 +60,7 @@ export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) 
             haptic('tap');
             onSnooze();
           }}
-          className="min-h-[44px] w-full rounded-xl bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all hover:border-[var(--text-muted)]/40 px-3"
+          className="h-11 w-full rounded-xl bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all hover:border-[var(--text-muted)]/40 px-3"
         >
           <Clock className="w-4 h-4 text-[#00F0FF] shrink-0" /> <span>+30m Shift</span>
         </button>
