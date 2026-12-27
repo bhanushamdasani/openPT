@@ -603,7 +603,7 @@ export function App() {
             {installPrompt && (
               <button
                 onClick={() => installPrompt.prompt()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 text-emerald-400 px-3 py-1.5 text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-text)] px-3 py-1.5 text-xs font-semibold"
               >
                 <DownloadCloud className="w-3.5 h-3.5" /> Install
               </button>
@@ -625,7 +625,7 @@ export function App() {
               onClick={() => navigate('profile-settings')}
               className={`p-2 rounded-full border transition-colors ${
                 page === 'profile-settings'
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
               aria-label="Profile & Settings"
@@ -662,6 +662,7 @@ export function App() {
             </div>
           )}
           <Suspense fallback={<div className="py-12 text-center text-xs text-[var(--text-muted)]">Loading...</div>}>
+          <div key={page} className="page-enter">
           {page === 'dashboard' && (
             <DashboardPage
               state={state}
@@ -754,12 +755,13 @@ export function App() {
               }}
             />
           )}
+          </div>
           </Suspense>
         </div>
       </main>
 
       {/* Mobile 5 Core Tabs */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] flex items-center justify-around pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-2">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex items-center justify-around pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-2">
         {CORE_TABS.map((t) => {
           const Icon = t.icon;
           const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
@@ -767,11 +769,13 @@ export function App() {
             <button
               key={t.id}
               onClick={() => navigate(t.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 text-[10px] leading-tight font-semibold ${
+              className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-0.5 text-[10px] leading-tight font-semibold transition-colors ${
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
               }`}
             >
-              <Icon className="w-[18px] h-[18px]" />
+              <span className={`px-3 py-0.5 rounded-full transition-colors ${active ? 'bg-[var(--accent-soft)]' : ''}`}>
+                <Icon className="w-[18px] h-[18px]" />
+              </span>
               <span>{t.label}</span>
             </button>
           );

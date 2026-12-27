@@ -115,8 +115,8 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                  range === r ? 'bg-blue-500 text-white' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                  range === r ? 'bg-[#C6FF00] text-black font-bold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {r}
