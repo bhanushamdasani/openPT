@@ -1,17 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { AppState, PageId } from '../types';
 import { PlannedMeal, WEEKLY_DIET_PLAN } from '../data/weeklyDietPlan';
+import { INDIAN_VEG_FOODS } from '../data/foods';
 import {
   calculateNutritionTargets,
   getWakeSyncedSchedule,
+  MealTaskSummary,
   sumNutritionDay,
-  timeToMinutes,
+  toLogicalMinutes,
   WakeSyncedTask
 } from '../utils/calculations';
 import {
   getLogicalTodayISO,
   getScheduleOffsetForDate,
-  setScheduleOffsetForDate
+  getTaskOverridesForDate,
+  setScheduleOffsetForDate,
+  setTaskOverridesForDate
 } from '../utils/storage';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { HeroActionCard } from '../components/dashboard/HeroActionCard';
@@ -36,6 +40,7 @@ export const DashboardPage: React.FC<Props> = ({
   onStartWorkout,
   onQuickAddWater,
   onApplyPlannedMeal,
+  onClockInWake
 }) => {
   const today = getLogicalTodayISO();
   const now = new Date();
@@ -57,32 +62,82 @@ export const DashboardPage: React.FC<Props> = ({
   const clockedWake = state.wakeClockInByDate?.[today];
   const activeWake = clockedWake ?? state.profile.wakeTime ?? '07:15';
   const [offsetMinutes, setOffsetMinutes] = useState<number>(() => getScheduleOffsetForDate(today));
-  const [manualDone, setManualDone] = useState<Record<string, boolean>>({});
+  const [manualOverrides, setManualOverrides] = useState<Record<string, boolean>>(() =>
+    getTaskOverridesForDate(today)
+  );
+
+  const mealSummaries = useMemo(() => {
+    const allFoods = [...INDIAN_VEG_FOODS, ...state.customFoods];
+    const map: Partial<Record<'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Post-Workout' | 'Dinner', MealTaskSummary>> = {};
+    todayDiet.meals.forEach((m) => {
+      if (m.slot === 'Snacks') return;
+      const totals = m.items.reduce(
+        (acc, item) => {
+          const f = allFoods.find((x) => x.id === item.foodId);
+          if (!f) return acc;
+          const r = item.grams / f.servingSize;
+          return {
+            kcal: Math.round(acc.kcal + f.kcal * r),
+            protein: acc.protein + f.protein * r
+          };
+        },
+        { kcal: 0, protein: 0 }
+      );
+      map[m.slot] = { title: m.title, protein: totals.protein, kcal: totals.kcal };
+    });
+    return map;
+  }, [todayDiet, state.customFoods]);
 
   const tasks = useMemo(
-    () => getWakeSyncedSchedule(activeWake, offsetMinutes, todayPlan.title),
-    [activeWake, offsetMinutes, todayPlan.title]
+    () =>
+      getWakeSyncedSchedule(activeWake, offsetMinutes, todayPlan.title, {
+        profile: state.profile,
+        isRecoveryDay: todayPlan.isRecoveryDay,
+        mealSummaries
+      }),
+    [activeWake, offsetMinutes, todayPlan.title, todayPlan.isRecoveryDay, state.profile, mealSummaries]
   );
 
   const completedIds = useMemo(() => {
-    const map: Record<string, boolean> = { ...manualDone };
-    if (state.bodyMetrics[today]?.weightKg) map['ws-wake'] = true;
-    if (todayWater >= 0.5) map['ws-hydration'] = true;
-    if ((state.nutritionLogs[today]?.meals.Breakfast?.length ?? 0) > 0) map['ws-breakfast'] = true;
-    if ((state.nutritionLogs[today]?.meals.Lunch?.length ?? 0) > 0) map['ws-lunch'] = true;
-    if ((state.nutritionLogs[today]?.meals['Pre-Workout']?.length ?? 0) > 0) map['ws-preworkout'] = true;
-    if (todayWorkoutDone) map['ws-workout'] = true;
-    if ((state.nutritionLogs[today]?.meals.Dinner?.length ?? 0) > 0) map['ws-dinner'] = true;
-    return map;
-  }, [manualDone, state.bodyMetrics, state.nutritionLogs, today, todayWater, todayWorkoutDone]);
+    const auto: Record<string, boolean> = {};
+    if (clockedWake || state.bodyMetrics[today]?.weightKg) auto['ws-wake'] = true;
+    if (todayWater >= 0.5) auto['ws-hydration'] = true;
+    if ((state.nutritionLogs[today]?.meals.Breakfast?.length ?? 0) > 0) auto['ws-breakfast'] = true;
+    if ((state.nutritionLogs[today]?.meals.Lunch?.length ?? 0) > 0) auto['ws-lunch'] = true;
+    if ((state.nutritionLogs[today]?.meals['Pre-Workout']?.length ?? 0) > 0) auto['ws-preworkout'] = true;
+    if (todayWorkoutDone) auto['ws-workout'] = true;
+    if ((state.nutritionLogs[today]?.meals['Post-Workout']?.length ?? 0) > 0) auto['ws-postworkout'] = true;
+    if ((state.nutritionLogs[today]?.meals.Dinner?.length ?? 0) > 0) auto['ws-dinner'] = true;
 
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const merged: Record<string, boolean> = { ...auto };
+    Object.entries(manualOverrides).forEach(([k, v]) => {
+      merged[k] = v;
+    });
+    return merged;
+  }, [manualOverrides, clockedWake, state.bodyMetrics, state.nutritionLogs, today, todayWater, todayWorkoutDone]);
+
+  const nowLogical = toLogicalMinutes(
+    `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  );
   const upNextTask =
-    tasks.find((t) => !completedIds[t.id] && timeToMinutes(t.time) >= nowMinutes - 45) ??
+    (state.activeSession ? tasks.find((t) => t.kind === 'workout') : undefined) ??
+    tasks.find((t) => !completedIds[t.id] && toLogicalMinutes(t.time) >= nowLogical - 45) ??
     tasks.find((t) => !completedIds[t.id]);
 
+  const setTaskDone = (taskId: string, done: boolean) => {
+    setManualOverrides((prev) => {
+      const next = { ...prev, [taskId]: done };
+      setTaskOverridesForDate(today, next);
+      return next;
+    });
+  };
+
   const handleToggleTask = (taskId: string) => {
-    setManualDone((prev) => ({ ...prev, [taskId]: !completedIds[taskId] }));
+    const nextDone = !completedIds[taskId];
+    setTaskDone(taskId, nextDone);
+    if (taskId === 'ws-wake' && nextDone && !clockedWake) {
+      onClockInWake(activeWake);
+    }
   };
 
   const handleSnooze = () => {
@@ -92,12 +147,17 @@ export const DashboardPage: React.FC<Props> = ({
   };
 
   const handleQuickLog = (task: WakeSyncedTask) => {
+    if (task.kind === 'wake') {
+      if (!clockedWake) onClockInWake(activeWake);
+      setTaskDone(task.id, true);
+      return;
+    }
     if (task.kind === 'meal' && task.mealSlot) {
       const match = todayDiet.meals.find((m) => m.slot === task.mealSlot);
       if (match) {
         onApplyPlannedMeal(today, match);
       }
-      setManualDone((prev) => ({ ...prev, [task.id]: true }));
+      setTaskDone(task.id, true);
       return;
     }
     if (task.kind === 'workout') {
@@ -110,10 +170,10 @@ export const DashboardPage: React.FC<Props> = ({
     }
     if (task.kind === 'hydration') {
       onQuickAddWater(0.5);
-      setManualDone((prev) => ({ ...prev, [task.id]: true }));
+      setTaskDone(task.id, true);
       return;
     }
-    setManualDone((prev) => ({ ...prev, [task.id]: true }));
+    setTaskDone(task.id, true);
   };
 
   const handleOpenTask = (task: WakeSyncedTask) => {
@@ -125,8 +185,11 @@ export const DashboardPage: React.FC<Props> = ({
       } else {
         onStartWorkout(dayOfWeek);
       }
+    } else if (task.kind === 'recovery') {
+      onNavigate('analytics');
     } else if (task.kind === 'hydration') {
       onQuickAddWater(0.5);
+      setTaskDone(task.id, true);
     } else if (task.kind === 'bedtime') {
       onNavigate('sleep-recovery');
     } else {

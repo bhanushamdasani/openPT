@@ -176,6 +176,23 @@ export function setScheduleOffsetForDate(date: string, offsetMinutes: number): v
   }
 }
 
+export function getTaskOverridesForDate(date: string): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(`openpt_tasks_${date}`);
+    return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function setTaskOverridesForDate(date: string, overrides: Record<string, boolean>): void {
+  try {
+    localStorage.setItem(`openpt_tasks_${date}`, JSON.stringify(overrides));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function exportStateAsJson(state: AppState): void {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

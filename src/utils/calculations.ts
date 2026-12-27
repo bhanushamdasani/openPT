@@ -439,103 +439,181 @@ export interface WakeSyncedTask {
   subtitle: string;
   time: string;
   offsetMin: number;
-  kind: 'wake' | 'hydration' | 'meal' | 'workout' | 'bedtime';
-  mealSlot?: 'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Dinner';
+  kind: 'wake' | 'hydration' | 'meal' | 'workout' | 'recovery' | 'bedtime';
+  mealSlot?: 'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Post-Workout' | 'Dinner';
   quickProtein?: number;
   quickKcal?: number;
 }
 
 /**
- * Generates wake-time anchored schedule items as minute offsets from wakeTimeStr,
- * shifted by scheduleOffsetMinutes (+30m snooze).
+ * Converts HH:MM to minutes anchored on the 04:00 AM logical day,
+ * so post-midnight times (e.g. 00:30) sort after 22:00.
+ */
+export function toLogicalMinutes(hhmm: string): number {
+  const m = timeToMinutes(hhmm);
+  return m < 240 ? m + 1440 : m;
+}
+
+export interface MealTaskSummary {
+  title: string;
+  protein: number;
+  kcal: number;
+}
+
+export interface WakeSyncedScheduleOptions {
+  profile?: UserProfile;
+  isRecoveryDay?: boolean;
+  mealSummaries?: Partial<Record<'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Post-Workout' | 'Dinner', MealTaskSummary>>;
+}
+
+/**
+ * Single source of truth for Dashboard tasks: derives times from
+ * generateDynamicScheduleForWakeTime so Dashboard, Workout, Diet, and Sleep stay 100% synced.
  */
 export function getWakeSyncedSchedule(
   wakeTimeStr: string,
   scheduleOffsetMinutes = 0,
-  workoutLabel = 'Push Day (Chest/Shoulders, 45 min)'
+  workoutLabel = 'Push Day (Chest/Shoulders)',
+  options?: WakeSyncedScheduleOptions
 ): WakeSyncedTask[] {
-  const baseMin = timeToMinutes(wakeTimeStr || '07:15');
-  const shift = (offset: number, allowSnooze = true) =>
-    minutesToHHMM(baseMin + offset + (allowSnooze ? scheduleOffsetMinutes : 0));
+  const wake = wakeTimeStr || '07:15';
+  const baseMin = timeToMinutes(wake);
+  const profile = options?.profile;
+  const isRecoveryDay = options?.isRecoveryDay ?? false;
+  const meals = options?.mealSummaries;
 
-  return [
+  const dyn = profile ? generateDynamicScheduleForWakeTime(wake, profile) : null;
+  const shiftTime = (hhmm: string, allowShift = true) => {
+    const m = timeToMinutes(hhmm) + (allowShift ? scheduleOffsetMinutes : 0);
+    return minutesToHHMM(m);
+  };
+  const offsetFromBase = (hhmm: string) => {
+    const diff = toLogicalMinutes(hhmm) - toLogicalMinutes(wake);
+    return Math.max(0, diff);
+  };
+
+  const breakfastTime = shiftTime(dyn?.mealTimes.Breakfast ?? minutesToHHMM(baseMin + 60));
+  const lunchTime = shiftTime(dyn?.mealTimes.Lunch ?? minutesToHHMM(baseMin + 240));
+  const preTime = shiftTime(dyn?.mealTimes['Pre-Workout'] ?? minutesToHHMM(baseMin + 480));
+  const gymTime = shiftTime(dyn?.gymStart ?? minutesToHHMM(baseMin + 540));
+  const postTime = shiftTime(dyn?.mealTimes['Post-Workout'] ?? minutesToHHMM(baseMin + 625));
+  const dinnerTime = shiftTime(dyn?.mealTimes.Dinner ?? minutesToHHMM(baseMin + 720));
+  const bedtime = dyn?.bedtime ?? minutesToHHMM(baseMin + 930);
+
+  const mealSubtitle = (slot: 'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Post-Workout' | 'Dinner', fallback: string) => {
+    const info = meals?.[slot];
+    return info ? `${info.title} · ${Math.round(info.protein)}g P · ${info.kcal} kcal` : fallback;
+  };
+
+  const tasks: WakeSyncedTask[] = [
     {
       id: 'ws-wake',
-      title: 'Wake Up & Log Morning Weight',
-      subtitle: 'Step on scale after restroom',
-      time: shift(0, false),
+      title: 'Wake & Morning Weigh-In',
+      subtitle: 'Log fasted weight & wake time',
+      time: minutesToHHMM(baseMin),
       offsetMin: 0,
       kind: 'wake'
     },
     {
       id: 'ws-hydration',
       title: 'Morning Hydration (500 ml)',
-      subtitle: 'Electrolytes + water before coffee',
-      time: shift(15),
+      subtitle: `Target ${profile ? Math.max(2.5, Number((profile.weightKg * 0.035).toFixed(1))) : 3.5}L today`,
+      time: shiftTime(minutesToHHMM(baseMin + 15)),
       offsetMin: 15,
       kind: 'hydration'
     },
     {
       id: 'ws-breakfast',
       title: 'Meal 1 — Breakfast',
-      subtitle: '42g Protein · 510 kcal',
-      time: shift(60),
-      offsetMin: 60,
+      subtitle: mealSubtitle('Breakfast', 'High-protein start'),
+      time: breakfastTime,
+      offsetMin: offsetFromBase(breakfastTime),
       kind: 'meal',
       mealSlot: 'Breakfast',
-      quickProtein: 42,
-      quickKcal: 510
+      quickProtein: meals?.Breakfast?.protein,
+      quickKcal: meals?.Breakfast?.kcal
     },
     {
       id: 'ws-lunch',
       title: 'Meal 2 — Lunch',
-      subtitle: '52g Protein · 680 kcal',
-      time: shift(240),
-      offsetMin: 240,
+      subtitle: mealSubtitle('Lunch', 'Balanced protein + fibre'),
+      time: lunchTime,
+      offsetMin: offsetFromBase(lunchTime),
       kind: 'meal',
       mealSlot: 'Lunch',
-      quickProtein: 52,
-      quickKcal: 680
-    },
-    {
-      id: 'ws-preworkout',
-      title: 'Pre-Workout Fuel / Creatine',
-      subtitle: '15g Protein · 250 kcal',
-      time: shift(480),
-      offsetMin: 480,
-      kind: 'meal',
-      mealSlot: 'Pre-Workout',
-      quickProtein: 15,
-      quickKcal: 250
-    },
-    {
+      quickProtein: meals?.Lunch?.protein,
+      quickKcal: meals?.Lunch?.kcal
+    }
+  ];
+
+  if (isRecoveryDay) {
+    const stepTarget = profile?.dailyStepTarget ?? 8500;
+    tasks.push({
       id: 'ws-workout',
-      title: `Today's Workout — ${workoutLabel}`,
-      subtitle: 'Tap to launch active logger',
-      time: shift(540),
-      offsetMin: 540,
-      kind: 'workout'
-    },
+      title: `Active Recovery (${stepTarget.toLocaleString()} steps)`,
+      subtitle: workoutLabel,
+      time: gymTime,
+      offsetMin: offsetFromBase(gymTime),
+      kind: 'recovery'
+    });
+  } else {
+    tasks.push(
+      {
+        id: 'ws-preworkout',
+        title: 'Pre-Workout Fuel',
+        subtitle: mealSubtitle('Pre-Workout', '45 min before lifting'),
+        time: preTime,
+        offsetMin: offsetFromBase(preTime),
+        kind: 'meal',
+        mealSlot: 'Pre-Workout',
+        quickProtein: meals?.['Pre-Workout']?.protein,
+        quickKcal: meals?.['Pre-Workout']?.kcal
+      },
+      {
+        id: 'ws-workout',
+        title: workoutLabel,
+        subtitle: 'Open live workout logger',
+        time: gymTime,
+        offsetMin: offsetFromBase(gymTime),
+        kind: 'workout'
+      },
+      {
+        id: 'ws-postworkout',
+        title: 'Post-Workout Protein',
+        subtitle: mealSubtitle('Post-Workout', 'Recovery protein + carbs'),
+        time: postTime,
+        offsetMin: offsetFromBase(postTime),
+        kind: 'meal',
+        mealSlot: 'Post-Workout',
+        quickProtein: meals?.['Post-Workout']?.protein,
+        quickKcal: meals?.['Post-Workout']?.kcal
+      }
+    );
+  }
+
+  tasks.push(
     {
       id: 'ws-dinner',
-      title: 'Meal 3 — Dinner',
-      subtitle: '45g Protein · 620 kcal',
-      time: shift(660),
-      offsetMin: 660,
+      title: 'Dinner',
+      subtitle: mealSubtitle('Dinner', 'Lean protein + light walk'),
+      time: dinnerTime,
+      offsetMin: offsetFromBase(dinnerTime),
       kind: 'meal',
       mealSlot: 'Dinner',
-      quickProtein: 45,
-      quickKcal: 620
+      quickProtein: meals?.Dinner?.protein,
+      quickKcal: meals?.Dinner?.kcal
     },
     {
       id: 'ws-bedtime',
-      title: 'Wind-Down & Target Bedtime',
-      subtitle: 'Dim lights · 7.5h sleep target',
-      time: shift(930),
-      offsetMin: 930,
+      title: 'Wind-Down & Bedtime',
+      subtitle: `Target ${bedtime} · 7.5h sleep`,
+      time: bedtime,
+      offsetMin: offsetFromBase(bedtime),
       kind: 'bedtime'
     }
-  ];
+  );
+
+  return tasks.sort((a, b) => toLogicalMinutes(a.time) - toLogicalMinutes(b.time));
 }
 
 export interface DailyInsight {

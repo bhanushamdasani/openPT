@@ -5,7 +5,9 @@ import {
   computeWeightSeries,
   detectScheduleConflicts,
   generateDynamicScheduleForWakeTime,
-  getProgressionSuggestion
+  getProgressionSuggestion,
+  getWakeSyncedSchedule,
+  toLogicalMinutes
 } from './calculations';
 import { generateWorkoutPlanForProfile } from './planGenerator';
 import { DEFAULT_PROFILE } from '../data/defaultData';
@@ -177,5 +179,26 @@ describe('openPT Core Calculations', () => {
         });
       }
     );
+  });
+
+  it('syncs dashboard tasks with dynamic schedule and handles recovery days & logical midnight ordering', () => {
+    expect(toLogicalMinutes('00:30')).toBeGreaterThan(toLogicalMinutes('22:00'));
+
+    const trainingTasks = getWakeSyncedSchedule('07:00', 0, 'Push Day', {
+      profile: DEFAULT_PROFILE,
+      isRecoveryDay: false
+    });
+    const dyn = generateDynamicScheduleForWakeTime('07:00', DEFAULT_PROFILE);
+    expect(trainingTasks.find((t) => t.id === 'ws-workout')?.time).toBe(dyn.gymStart);
+    expect(trainingTasks.find((t) => t.id === 'ws-preworkout')?.time).toBe(dyn.mealTimes['Pre-Workout']);
+    expect(trainingTasks.some((t) => t.id === 'ws-postworkout')).toBe(true);
+
+    const recoveryTasks = getWakeSyncedSchedule('07:00', 0, 'Active Recovery', {
+      profile: DEFAULT_PROFILE,
+      isRecoveryDay: true
+    });
+    expect(recoveryTasks.some((t) => t.id === 'ws-preworkout')).toBe(false);
+    expect(recoveryTasks.some((t) => t.id === 'ws-postworkout')).toBe(false);
+    expect(recoveryTasks.find((t) => t.id === 'ws-workout')?.kind).toBe('recovery');
   });
 });

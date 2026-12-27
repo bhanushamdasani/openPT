@@ -47,6 +47,8 @@ export const TodayTodoList: React.FC<Props> = ({
           const actionText =
             task.kind === 'workout'
               ? 'Lift'
+              : task.kind === 'recovery'
+              ? 'Steps'
               : task.kind === 'meal'
               ? 'Log'
               : task.kind === 'hydration'
