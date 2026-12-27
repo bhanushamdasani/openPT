@@ -545,19 +545,19 @@ export function App() {
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
       {/* Minimal Top Bar */}
       <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {page !== 'dashboard' && (
               <button
                 type="button"
                 onClick={goBack}
-                className="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] hover:border-[var(--text-muted)]/50 active:scale-95 transition-all shrink-0"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--text)] hover:border-[var(--text-muted)]/50 active:scale-95 transition-all shrink-0"
                 aria-label="Go back"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
+            <button onClick={() => navigate('dashboard')} className="flex items-center text-left shrink-0">
               <OpenPTLogo size="sm" />
             </button>
           </div>
@@ -585,7 +585,7 @@ export function App() {
           </nav>
 
           {/* Right Quick Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {needRefresh && (
               <button
                 type="button"
@@ -637,7 +637,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
+      <main className="flex-1 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
           {showIosInstall && (
             <div className="mb-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
@@ -759,7 +759,7 @@ export function App() {
       </main>
 
       {/* Mobile 5 Core Tabs */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] flex justify-around pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] px-1">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] flex items-center justify-around pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-2">
         {CORE_TABS.map((t) => {
           const Icon = t.icon;
           const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
@@ -767,11 +767,11 @@ export function App() {
             <button
               key={t.id}
               onClick={() => navigate(t.id)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold ${
+              className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 text-[10px] leading-tight font-semibold ${
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
               }`}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-[18px] h-[18px]" />
               <span>{t.label}</span>
             </button>
           );
