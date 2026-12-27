@@ -10,9 +10,9 @@ export default defineConfig({
       includeAssets: [
         'icon.svg',
         'favicon-32x32.png',
-        'apple-touch-icon.png',
-        'pwa-192x192.png',
-        'pwa-512x512.png',
+        'openpt-180.png',
+        'openpt-192.png',
+        'openpt-512.png',
         'openPT.svg',
         'openPT-on-white.svg',
         'openPT-coach.svg'
@@ -33,19 +33,19 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: 'openpt-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'openpt-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'openpt-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
@@ -62,19 +62,19 @@ export default defineConfig({
             name: 'Start Workout',
             short_name: 'Workout',
             url: '/?tab=workout',
-            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+            icons: [{ src: 'openpt-192.png', sizes: '192x192', type: 'image/png' }]
           },
           {
             name: "Today's Diet",
             short_name: 'Diet',
             url: '/?tab=diet',
-            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+            icons: [{ src: 'openpt-192.png', sizes: '192x192', type: 'image/png' }]
           },
           {
             name: 'Log Weight',
             short_name: 'Weight',
             url: '/?tab=weight',
-            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+            icons: [{ src: 'openpt-192.png', sizes: '192x192', type: 'image/png' }]
           }
         ]
       },
