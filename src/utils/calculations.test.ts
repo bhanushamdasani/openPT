@@ -8,6 +8,7 @@ import {
   generateDynamicScheduleForWakeTime,
   getProgressionSuggestion,
   getWakeSyncedSchedule,
+  pickUpNextTask,
   toLogicalMinutes
 } from './calculations';
 import { getToday, getTodayIndex } from './date';
@@ -271,5 +272,9 @@ describe('openPT Core Calculations', () => {
     expect(recoveryTasks.some((t) => t.id === 'ws-preworkout')).toBe(false);
     expect(recoveryTasks.some((t) => t.id === 'ws-postworkout')).toBe(false);
     expect(recoveryTasks.find((t) => t.id === 'ws-workout')?.kind).toBe('recovery');
+
+    // At 22:50 (past 22:00 bedtime), Next Up should pick bedtime instead of jumping back to 07:00 wake-up
+    const latePick = pickUpNextTask(recoveryTasks, {}, toLogicalMinutes('22:50'), false);
+    expect(latePick?.id).toBe('ws-bedtime');
   });
 });

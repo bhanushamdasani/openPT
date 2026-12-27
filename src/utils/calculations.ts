@@ -635,6 +635,30 @@ export function getWakeSyncedSchedule(
   return tasks.sort((a, b) => toLogicalMinutes(a.time) - toLogicalMinutes(b.time));
 }
 
+/**
+ * Picks the single most relevant task for "Next Up":
+ * 1. Active workout session if one is currently running.
+ * 2. Earliest incomplete task within [-30m, +inf) of nowLogical.
+ * 3. If past the day's last task (e.g. 10:50 PM after 10:00 PM bedtime),
+ *    returns the latest incomplete task instead of jumping back to morning wake-up.
+ */
+export function pickUpNextTask(
+  tasks: WakeSyncedTask[],
+  completedIds: Record<string, boolean>,
+  nowLogical: number,
+  hasActiveSession = false
+): WakeSyncedTask | undefined {
+  if (hasActiveSession) {
+    const active = tasks.find((t) => t.kind === 'workout');
+    if (active) return active;
+  }
+  const pending = tasks.filter((t) => !completedIds[t.id]);
+  if (pending.length === 0) return undefined;
+
+  const upcoming = pending.find((t) => toLogicalMinutes(t.time) >= nowLogical - 30);
+  return upcoming ?? pending[pending.length - 1];
+}
+
 export interface DailyInsight {
   headline: string;
   detail: string;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AppState, PageId } from '../types';
 import { PlannedMeal, WEEKLY_DIET_PLAN } from '../data/weeklyDietPlan';
 import { INDIAN_VEG_FOODS } from '../data/foods';
@@ -6,6 +6,7 @@ import {
   calculateNutritionTargets,
   getWakeSyncedSchedule,
   MealTaskSummary,
+  pickUpNextTask,
   sumNutritionDay,
   toLogicalMinutes,
   WakeSyncedTask
@@ -43,7 +44,11 @@ export const DashboardPage: React.FC<Props> = ({
   onClockInWake
 }) => {
   const today = getToday();
-  const now = new Date();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const hour = now.getHours();
   const greeting =
     hour < 5 ? 'Early Hours' : hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
@@ -119,10 +124,7 @@ export const DashboardPage: React.FC<Props> = ({
   const nowLogical = toLogicalMinutes(
     `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   );
-  const upNextTask =
-    (state.activeSession ? tasks.find((t) => t.kind === 'workout') : undefined) ??
-    tasks.find((t) => !completedIds[t.id] && toLogicalMinutes(t.time) >= nowLogical - 45) ??
-    tasks.find((t) => !completedIds[t.id]);
+  const upNextTask = pickUpNextTask(tasks, completedIds, nowLogical, !!state.activeSession);
 
   const setTaskDone = (taskId: string, done: boolean) => {
     setManualOverrides((prev) => {
@@ -234,7 +236,9 @@ export const DashboardPage: React.FC<Props> = ({
             tasks={tasks}
             completedIds={completedIds}
             currentTaskId={upNextTask?.id}
+            nowLogical={nowLogical}
             onToggleTask={handleToggleTask}
+            onQuickAction={handleQuickLog}
             onOpenTask={handleOpenTask}
           />
         </div>
