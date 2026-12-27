@@ -68,7 +68,7 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
     { name: 'First Session Logged', earned: completedWorkouts >= 1, desc: 'Completed 1 structured workout' },
     { name: 'Consistency Builder', earned: completedWorkouts >= 5, desc: 'Completed 5 workouts without burnout' },
     { name: 'Nutrition Tracker', earned: nutritionDaysLogged >= 3, desc: 'Tracked vegetarian macros for 3+ days' },
-    { name: 'Sleep Guardian', earned: sleepDaysLogged >= 3, desc: 'Monitored split sleep & joint readiness' }
+    { name: 'Sleep Guardian', earned: sleepDaysLogged >= 3, desc: 'Logged 3+ days of sleep & recovery' }
   ];
 
   const handleSave = (e: React.FormEvent) => {
@@ -88,25 +88,25 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Progress Analytics & Body Transformation</h1>
-        <p className="text-sm text-[var(--text-muted)]">
-          Trend-based 7-day moving average weight, circumferences, and consistency milestones.
+        <h1 className="text-2xl font-bold tracking-tight">Progress &amp; Weight</h1>
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
+          7-day moving average, measurements, and milestones.
         </p>
       </div>
 
-      {/* Intelligent Weekly Review */}
-      <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-4 flex items-start gap-3">
-        <TrendingDown className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+      {/* Weekly Review */}
+      <div className="card p-4 sm:p-5 flex items-start gap-3 border-[var(--accent-border)]">
+        <TrendingDown className="w-5 h-5 text-[var(--accent-text)] shrink-0 mt-0.5" />
         <div className="text-sm">
-          <div className="font-semibold text-emerald-300">Data-Driven Weekly Review</div>
+          <div className="font-semibold text-[var(--accent-text)]">Weekly Summary</div>
           <p className="text-[var(--text-muted)] mt-0.5">{weeklyReview}</p>
         </div>
       </div>
 
       {/* Weight & 7d Moving Avg Chart */}
-      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-4">
+      <div className="card p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold text-base">Weight & 7-Day Moving Average</h2>
           <div className="flex gap-1.5">

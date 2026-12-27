@@ -196,36 +196,35 @@ export const DietPlannerPage: React.FC<Props> = ({
   const pct = (val: number, max: number) => Math.min(100, Math.round((val / Math.max(1, max)) * 100));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header + 3-Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Indian Vegetarian Diet</h1>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            {state.profile.sex === 'female' ? 'Female' : 'Male'} Target: <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> ·{' '}
-            <strong className="text-emerald-400">{targets.proteinGrams}g protein</strong>
-            {state.profile.sex === 'female' && ' · Focus on iron-rich Kala Chana, Palak & Sprouts + Calcium'}
+          <h1 className="text-2xl font-bold tracking-tight">Nutrition &amp; Diet</h1>
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
+            Target: <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> ·{' '}
+            <strong className="text-[var(--accent-text)]">{targets.proteinGrams}g protein</strong>
           </p>
         </div>
 
         <div className="inline-flex rounded-full bg-[var(--surface)] border border-[var(--border)] p-1 self-start">
           <button
             onClick={() => setTab('weekly')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'weekly' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${tab === 'weekly' ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)]'
               }`}
           >
             <CalendarDays className="w-3.5 h-3.5" /> 7-Day Menu
           </button>
           <button
             onClick={() => setTab('log')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'log' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${tab === 'log' ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)]'
               }`}
           >
             <ListChecks className="w-3.5 h-3.5" /> Log ({totals.kcal})
           </button>
           <button
             onClick={() => setTab('db')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'db' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${tab === 'db' ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)]'
               }`}
           >
             <Database className="w-3.5 h-3.5" /> Foods ({allFoods.length})

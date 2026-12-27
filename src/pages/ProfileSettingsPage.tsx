@@ -79,26 +79,26 @@ export const ProfileSettingsPage: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <OpenPTLogo size="sm" className="mb-2" />
           <h1 className="text-2xl font-bold tracking-tight">Profile &amp; Settings</h1>
-          <p className="text-sm text-[var(--text-muted)]">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             Targets, schedule, and gym equipment.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onRerunOnboarding}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+            className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> New Account / Setup
+            <RotateCcw className="w-3.5 h-3.5" /> Reset / Setup
           </button>
           <button
             onClick={onToggleTheme}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-4 py-2 text-sm font-medium"
+            className="h-10 inline-flex items-center gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-4 text-xs sm:text-sm font-medium"
           >
             {state.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-400" />}
             {state.theme === 'dark' ? 'Light' : 'Dark'}
@@ -106,7 +106,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-5">
+      <form onSubmit={handleSave} className="card p-5 sm:p-6 space-y-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <label className="text-[var(--text-muted)]">
             Name

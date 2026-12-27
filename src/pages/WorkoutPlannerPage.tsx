@@ -67,8 +67,8 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border)]">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Weekly Workout Plan</h1>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Tap any exercise to preview its animated GIF, posture, and muscles — then hit Start when you’re at the gym.
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
+            Tap any exercise for form &amp; muscles, then start your lift.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -76,13 +76,13 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setHomeOverride((v) => !v)}
-              className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold active:scale-95 transition-all ${
+              className={`h-10 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold active:scale-95 transition-all ${
                 homeOverride
                   ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
               }`}
             >
-              {homeOverride ? 'Using Home Equivalents' : 'Switch Today to Home'}
+              {homeOverride ? 'Home Mode' : 'Switch to Home'}
             </button>
           )}
           <button
@@ -91,16 +91,16 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
               setSyncedToast(true);
               setTimeout(() => setSyncedToast(false), 2000);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)]"
-            title="Sync latest Warrior plan"
+            className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-muted)]"
+            title="Reset to default plan"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced!' : 'Sync Plan'}
+            <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced' : 'Sync Plan'}
           </button>
           <button
             onClick={() => onStartWorkout(selectedDay)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-4 py-2 text-sm transition-colors"
+            className="h-10 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-4 text-xs sm:text-sm transition-all active:scale-95"
           >
-            <Play className="w-4 h-4 fill-current" /> At the Gym → Start
+            <Play className="w-4 h-4 fill-current" /> Start Lift
           </button>
         </div>
       </div>

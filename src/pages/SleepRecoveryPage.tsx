@@ -47,17 +47,17 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Sleep &amp; Recovery</h1>
-        <p className="text-sm text-[var(--text-muted)]">
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
           Track sleep duration, caffeine cutoff, and recovery readiness.
         </p>
       </div>
 
       {/* Readiness Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5">
+        <div className="card p-5">
           <div className="text-xs text-[var(--text-muted)]">Total 24h Sleep</div>
           <div className="text-3xl font-bold tabular-nums mt-1 text-violet-400">
             {readiness.totalSleepHours}h
@@ -67,7 +67,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5">
+        <div className="card p-5">
           <div className="text-xs text-[var(--text-muted)]">Estimated Readiness</div>
           <div className="text-3xl font-bold tabular-nums mt-1 text-emerald-400">
             {readiness.score}/100
@@ -75,7 +75,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
           <div className="text-xs font-semibold mt-1">{readiness.label}</div>
         </div>
 
-        <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 flex flex-col justify-between">
+        <div className="card p-5 flex flex-col justify-between">
           <div className="text-xs text-[var(--text-muted)]">Training Guidance</div>
           <p className="text-xs mt-1 leading-relaxed">{readiness.recommendation}</p>
           <p className="text-[10px] text-[var(--text-muted)] italic mt-2">{readiness.disclaimer}</p>
@@ -83,10 +83,10 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
       </div>
 
       {/* Split Sleep Form */}
-      <form onSubmit={handleSave} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-5">
+      <form onSubmit={handleSave} className="card p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-base flex items-center gap-2">
-            <Moon className="w-4 h-4 text-violet-400" /> Log Today’s Split Sleep & Joint Check-In
+            <Moon className="w-4 h-4 text-violet-400" /> Sleep Log
           </h2>
           {savedToast && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
@@ -160,8 +160,8 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
           Avoided caffeine after {dynSchedule.caffeineCutoff} (Target Bedtime: {dynSchedule.bedtime} · Drake et al., 2013)
         </label>
 
-        <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">
-          Save Sleep &amp; Readiness Check-In
+        <button type="submit" className="h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm active:scale-[0.98] transition-all">
+          Save Sleep Log
         </button>
       </form>
     </div>
