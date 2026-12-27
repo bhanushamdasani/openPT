@@ -150,26 +150,40 @@ export const DietPlannerPage: React.FC<Props> = ({
     showToast(`Added ${selectedFood.name} to ${activeSlot}`);
   };
 
+  const formatTime12h = (hhmm: string) => {
+    const [hStr, mStr] = hhmm.split(':');
+    const h = Number(hStr);
+    if (Number.isNaN(h)) return hhmm;
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${mStr ?? '00'} ${suffix}`;
+  };
+
   const handleShareDayPlan = async () => {
     haptic('tap');
     const lines: string[] = [
-      `*openPT — ${activeDayPlan.dayName} Meal Plan*`,
-      `${dayPlanTotals.kcal} kcal · ${dayPlanTotals.protein}g Protein`,
+      `*Today's Kitchen Meal Plan — ${activeDayPlan.dayName}*`,
       ''
     ];
     activeDayPlan.meals.forEach((meal) => {
-      const mealTime = dynSchedule.mealTimes[meal.slot] ?? meal.time;
-      lines.push(`*${mealTime} · ${meal.slot}: ${meal.title}*`);
+      const mealTime = formatTime12h(dynSchedule.mealTimes[meal.slot] ?? meal.time);
+      lines.push(`*${mealTime} · ${meal.slot}*`);
+      lines.push(`Dish: *${meal.title}*`);
       meal.items.forEach((item) => {
         const food = allFoods.find((f) => f.id === item.foodId);
         if (food) {
-          const stateLabel = food.state === 'raw_dry' ? 'raw/dry' : 'cooked';
-          lines.push(`  • ${food.name}: ${item.grams}g/ml (${stateLabel})`);
+          const cleanName = food.name.replace(/\s*\((DRY weight|COOKED[^)]*|RAW|Plain|Dry Roasted)\)/gi, '').trim();
+          const unit = food.category === 'Dairy & Whey' && food.name.toLowerCase().includes('milk') ? 'ml' : 'g';
+          const stateLabel = food.state === 'raw_dry' ? 'dry/raw before cooking' : 'cooked/ready';
+          lines.push(`  • ${cleanName} — ${item.grams} ${unit} (${stateLabel})`);
         }
       });
-      lines.push(`  Note: ${meal.prepNote}`);
+      if (meal.prepNote) {
+        lines.push(`  _How to prep: ${meal.prepNote}_`);
+      }
       lines.push('');
     });
+    lines.push('— openPT');
 
     const text = lines.join('\n');
 
