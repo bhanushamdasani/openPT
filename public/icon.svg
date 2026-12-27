@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#0B0D12"/>
-  <path d="M198 144 H322 C370 144 396 174 388 218 C380 264 342 292 294 292 H242 L212 368 H160 L222 212 H296 C322 212 336 198 338 182 C340 166 326 156 302 156 H184 Z" fill="#F8FAFC"/>
-  <path d="M128 256 H220 L190 318 H98 Z" fill="#C8F135"/>
+  <rect width="512" height="512" rx="116" fill="#0A0B0E"/>
+  <rect x="8" y="8" width="496" height="496" rx="108" stroke="#22252E" stroke-width="8"/>
+  <!-- Open kinetic ring (O) -->
+  <path
+    d="M344 176 A118 118 0 1 0 368 292"
+    stroke="#F4F5F7"
+    stroke-width="44"
+    stroke-linecap="round"
+  />
+  <!-- Volt kinetic slash / PT vector -->
+  <path
+    d="M236 276 L316 144 H378 L298 276 H364 L260 392 L286 308 H222 Z"
+    fill="#C6FF00"
+  />
+  <!-- Cyber cyan telemetry dot -->
+  <circle cx="384" cy="340" r="20" fill="#00F0FF"/>
 </svg>

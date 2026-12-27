@@ -298,7 +298,7 @@ export function generateDynamicScheduleForWakeTime(
       { id: 'dyn-3', title: 'Breakfast (High-Protein)', category: 'meal', startTime: minutesToHHMM(breakfastMin), endTime: minutesToHHMM(breakfastMin + 45), completed: false },
       { id: 'dyn-4', title: 'Lunch + 15-Min Walk', category: 'meal', startTime: minutesToHHMM(lunchMin), endTime: minutesToHHMM(lunchMin + 45), completed: false },
       { id: 'dyn-5', title: 'Pre-Workout Fuel (Caffeine-Free)', category: 'meal', startTime: minutesToHHMM(preMin), endTime: minutesToHHMM(gymMin), completed: false },
-      { id: 'dyn-6', title: 'PROGREX Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
+      { id: 'dyn-6', title: 'openPT Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
       { id: 'dyn-7', title: 'Post-Workout Protein', category: 'meal', startTime: minutesToHHMM(postMin), endTime: minutesToHHMM(postMin + 30), completed: false },
       { id: 'dyn-8', title: 'Fixed Evening Commitment', category: 'commitment', startTime: profile.fixedCommitmentStart, endTime: profile.fixedCommitmentEnd, completed: false },
       { id: 'dyn-9', title: 'Dinner + Light Walk', category: 'meal', startTime: minutesToHHMM(dinnerMin), endTime: minutesToHHMM(dinnerMin + 30), completed: false }
@@ -341,7 +341,7 @@ export function generateDynamicScheduleForWakeTime(
     { id: 'dyn-2', title: 'Breakfast (High-Protein)', category: 'meal', startTime: minutesToHHMM(breakfastMin), endTime: minutesToHHMM(breakfastMin + 30), completed: false },
     { id: 'dyn-3', title: 'Lunch + 15-Min Walk', category: 'meal', startTime: minutesToHHMM(lunchMin), endTime: minutesToHHMM(lunchMin + 45), completed: false },
     { id: 'dyn-4', title: 'Pre-Workout Fuel', category: 'meal', startTime: minutesToHHMM(preMin), endTime: minutesToHHMM(gymMin), completed: false },
-    { id: 'dyn-5', title: 'PROGREX Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
+    { id: 'dyn-5', title: 'openPT Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
     { id: 'dyn-6', title: 'Post-Workout Protein', category: 'meal', startTime: minutesToHHMM(postMin), endTime: minutesToHHMM(postMin + 30), completed: false },
     { id: 'dyn-7', title: 'Dinner + Light Walk', category: 'meal', startTime: minutesToHHMM(dinnerMin), endTime: minutesToHHMM(dinnerMin + 30), completed: false }
   ];

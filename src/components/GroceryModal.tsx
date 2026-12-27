@@ -151,7 +151,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
   const handleShare = async () => {
     haptic('success');
     const lines: string[] = [
-      `🛒 *PROGREX ${days}-Day Grocery List* (Est. ₹${totalCost})`,
+      `🛒 *openPT ${days}-Day Grocery List* (Est. ₹${totalCost})`,
       ''
     ];
     AISLE_ORDER.forEach((aisle) => {

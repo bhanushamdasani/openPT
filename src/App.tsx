@@ -18,7 +18,7 @@ import { calculateReadiness, generateDynamicScheduleForWakeTime, timeToMinutes }
 import { generateWorkoutPlanForProfile } from './utils/planGenerator';
 import { getTodayISO } from './data/defaultData';
 import { WelcomeOnboarding } from './components/WelcomeOnboarding';
-import { ProgrexLogo } from './components/ProgrexLogo';
+import { OpenPTLogo } from './components/OpenPTLogo';
 
 import { DashboardPage } from './pages/DashboardPage';
 import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
@@ -111,7 +111,7 @@ export function App() {
   if (!state) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] text-sm">
-        Loading PROGREX...
+        Booting openPT...
       </div>
     );
   }
@@ -434,7 +434,7 @@ export function App() {
       <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
-            <ProgrexLogo size="sm" />
+            <OpenPTLogo size="sm" />
           </button>
 
           {/* Desktop 5 Core Tabs */}

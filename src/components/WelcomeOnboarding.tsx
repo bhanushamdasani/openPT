@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { HomeEquipment, TrainingMode, UserProfile } from '../types';
 import { calculateNutritionTargets } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
-import { ProgrexLogo } from './ProgrexLogo';
+import { OpenPTLogo } from './OpenPTLogo';
 import { ArrowLeft, ArrowRight, Check, Dumbbell, Home, Layers, Moon, Sun } from 'lucide-react';
 
 interface Props {
@@ -68,7 +68,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
     <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col">
       {/* Top Bar */}
       <header className="w-full max-w-lg mx-auto px-4 sm:px-6 pt-[calc(1.25rem+env(safe-area-inset-top))] flex items-center justify-between">
-        <ProgrexLogo size="sm" />
+        <OpenPTLogo size="sm" />
         <button
           type="button"
           onClick={() => {
