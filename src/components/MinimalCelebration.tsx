@@ -75,7 +75,7 @@ export const MinimalCelebration: React.FC<Props> = ({ visible, title, subtitle, 
       />
       <div
         onClick={onDismiss}
-        className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md cursor-pointer rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[#C8F135]/50 px-4 py-3.5 shadow-2xl flex items-center justify-between gap-3"
+        className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md cursor-pointer rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[#C6FF00]/50 px-4 py-3.5 shadow-2xl flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] dark:bg-[#040407] border border-[var(--accent-border)] flex items-center justify-center shrink-0">

@@ -57,14 +57,14 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 0,
     dayName: 'Monday',
-    title: 'Warrior Upper Strength + Antagonist Circuit + HIIT Bike',
+    title: 'Upper Strength + Antagonist Circuit + HIIT Bike',
     focus: 'Chest, Back, Shoulders, Arms, Core + Max Stamina HIIT',
     isRecoveryDay: false,
     estimatedDurationMin: 75,
     warmUp: '5 min easy cycle + 10 shoulder wall slides + 2 ramp-up sets on Chest Press & Lat Pulldown (50% & 75% load).',
     cardioPrescription: 'SYNC HIIT (Post-Lifting): 10× (30s Bike Sprint @ RPE 9 / 60s Easy Spin) + 5m cooldown — builds explosive stamina.',
     cooldown: '3 min doorway chest stretch + lat hang + slow nasal breathing.',
-    notes: 'Warrior Protocol: Heavy 6–10 rep compound pairs for raw strength, followed by high-density upper circuit + 10-round HIIT.',
+    notes: 'Heavy 6–10 rep compound pairs for strength, followed by high-density upper circuit + 10-round HIIT.',
     blocks: [
       {
         id: 'mon-b1',
@@ -106,14 +106,14 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 1,
     dayName: 'Tuesday',
-    title: 'Warrior Lower Strength + Posterior Chain + Incline HIIT',
+    title: 'Lower Strength + Posterior Chain + Incline HIIT',
     focus: 'Quads, Hamstrings, Glutes, Calves, Grip & Core',
     isRecoveryDay: false,
     estimatedDurationMin: 72,
     warmUp: '5 min Stationary Cycle + 12 glute bridges + 10 ankle rocks + 2 ramp-up Leg Press sets.',
     cardioPrescription: 'SYNC HIIT (Post-Lifting): 10× (60s Steep Incline Walk @ 8–9% / 60s Flat Recovery @ 1%) — peak leg stamina & fat burn.',
     cooldown: '4 min hamstring, hip flexor & calf stretch.',
-    notes: 'Warrior Protocol: Heavy lower-body strength + Farmer’s Carries for grip/core steel + steep incline power intervals.',
+    notes: 'Heavy lower-body strength + Farmer’s Carries for grip/core + steep incline power intervals.',
     blocks: [
       {
         id: 'tue-b1',
@@ -152,14 +152,14 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 2,
     dayName: 'Wednesday',
-    title: 'Warrior Conditioning: Core/Carry Engine + HIIT + Zone 2',
+    title: 'Conditioning: Core/Carry + HIIT + Zone 2',
     focus: 'VO2max, Stamina, Posture, Core & Fat Oxidation',
     isRecoveryDay: false,
     estimatedDurationMin: 60,
     warmUp: '5 min easy Stationary Cycle + dynamic hip/shoulder circles.',
     cardioPrescription: 'SYNC ENGINE: 10× Incline Power Intervals (60s/60s) + 20m Zone 2 Bike (125–135 bpm) — builds unstoppable work capacity.',
     cooldown: '10 min Knee, Hip & Shoulder Mobility Flow.',
-    notes: 'Warrior Protocol: Mid-week aerobic & metabolic engine day—torches calories and expands stamina while letting heavy joints recover.',
+    notes: 'Mid-week aerobic & metabolic conditioning—builds stamina while allowing heavy lifts to recover.',
     blocks: [
       {
         id: 'wed-b1',
@@ -197,14 +197,14 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 3,
     dayName: 'Thursday',
-    title: 'Warrior Upper Hypertrophy + Back/Chest Density + HIIT',
+    title: 'Upper Hypertrophy + Back/Chest Density + HIIT',
     focus: 'Thick Back, Chest, 3D Delts, Arms + 15m HIIT',
     isRecoveryDay: false,
     estimatedDurationMin: 72,
     warmUp: '5 min treadmill walk + light cable face pulls (15 reps) + 1 light DB press warm-up.',
     cardioPrescription: 'SYNC HIIT (Post-Circuit): 10× (30s Bike Sprint / 60s Easy Spin) for maximum metabolic conditioning.',
     cooldown: '3 min upper-back & chest mobility.',
-    notes: 'Warrior Protocol: High-volume free-weight & cable antagonist circuits for muscularity, posture, and upper-body endurance.',
+    notes: 'High-volume free-weight & cable antagonist circuits for hypertrophy, posture, and upper-body endurance.',
     blocks: [
       {
         id: 'thu-b1',
@@ -244,14 +244,14 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 4,
     dayName: 'Friday',
-    title: 'Warrior Lower + Upper Antagonist Circuit + HIIT Bike',
+    title: 'Lower + Upper Antagonist Circuit + HIIT Bike',
     focus: 'Glutes, Hamstrings, Quads, Back, Core + 15m HIIT',
     isRecoveryDay: false,
     estimatedDurationMin: 70,
     warmUp: '5 min Stationary Cycle + hip 90/90 switches + 10 glute bridges.',
     cardioPrescription: 'SYNC HIIT (Post-Circuit): 10× (30s Bike Sprint / 60s Easy Spin) + 5m cooldown.',
     cooldown: '4 min lower-body stretch.',
-    notes: 'Warrior Protocol: Peripheral Heart Action (top-to-bottom blood flow) keeps heart rate sky-high while building lower-body power.',
+    notes: 'Peripheral Heart Action (top-to-bottom blood flow) keeps heart rate elevated while building lower-body power.',
     blocks: [
       {
         id: 'fri-b1',
@@ -289,18 +289,18 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 5,
     dayName: 'Saturday',
-    title: 'Warrior Full-Body Gauntlet + 25m Zone 2 Fat-Burn',
+    title: 'Full-Body Circuit + 25m Zone 2 Cardio',
     focus: 'Total-Body Strength Endurance & Peak Weekly Fat Loss',
     isRecoveryDay: false,
     estimatedDurationMin: 75,
     warmUp: '5 min easy cycle + dynamic shoulder & hip mobility.',
     cardioPrescription: 'SYNC ZONE 2: 25 min Incline Treadmill Walk (5–6% incline, 125–135 bpm) immediately after the 6-station gauntlet.',
     cooldown: '5 min full-body mobility flow.',
-    notes: 'Warrior Protocol: 6-station full-body antagonist circuit hits every major muscle group before Sunday recovery, followed by 25m fat-burn climb.',
+    notes: '6-station full-body antagonist circuit hits every major muscle group before Sunday recovery, followed by 25m Zone 2.',
     blocks: [
       {
         id: 'sat-b1',
-        title: 'Phase 1: 6-Station Full-Body Warrior Gauntlet (3–4 Rounds, 60s rest)',
+        title: 'Phase 1: 6-Station Full-Body Circuit (3–4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
@@ -342,7 +342,7 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
     warmUp: 'Gentle outdoor morning walk.',
     cardioPrescription: '9,000–10,000 relaxed daily steps outdoors (zero HIIT or heavy lifting).',
     cooldown: '10 min Knee, Hip & Shoulder Mobility Flow.',
-    notes: 'Warrior Protocol: Even warriors rest to grow stronger—lowers cortisol and water retention while keeping NEAT high.',
+    notes: 'Structured recovery lowers cortisol and water retention while keeping daily steps high.',
     blocks: [
       {
         id: 'sun-b1',

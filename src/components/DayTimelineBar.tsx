@@ -76,7 +76,7 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
     { label: 'Breakfast', time: schedule.mealTimes.Breakfast, color: '#FB923C' },
     { label: 'Lunch', time: schedule.mealTimes.Lunch, color: '#FB923C' },
     { label: 'Caffeine Cutoff', time: schedule.caffeineCutoff, color: '#38BDF8' },
-    { label: 'Gym', time: schedule.gymStart, color: '#C8F135' },
+    { label: 'Gym', time: schedule.gymStart, color: '#C6FF00' },
     { label: 'Dinner', time: schedule.mealTimes.Dinner, color: '#FB923C' }
   ];
 
@@ -92,7 +92,7 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
           </span>
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-              isPeakFocus ? 'bg-[#C8F135]/15 text-[var(--accent-text)]' : 'bg-[#38BDF8]/15 text-[#38BDF8]'
+              isPeakFocus ? 'bg-[#C6FF00]/15 text-[var(--accent-text)]' : 'bg-[#38BDF8]/15 text-[#38BDF8]'
             }`}
             title="Kleitman 90-min Ultradian Basic Rest-Activity Cycle"
           >
@@ -108,7 +108,7 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
       <div className="relative h-6 flex items-center">
         <div className="w-full h-1.5 rounded-full bg-[var(--surface-muted)] relative overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#38BDF8] via-[#C8F135] to-[#A78BFA] opacity-75 transition-all duration-500"
+            className="h-full bg-gradient-to-r from-[#38BDF8] via-[#C6FF00] to-[#A78BFA] opacity-75 transition-all duration-500"
             style={{ width: `${nowPct}%` }}
           />
         </div>
@@ -131,7 +131,7 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
           className="absolute -translate-x-1/2 flex flex-col items-center pointer-events-none"
           style={{ left: `${nowPct}%` }}
         >
-          <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#050507] shadow-[0_0_10px_#C8F135]" />
+          <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-[#050507] shadow-[0_0_10px_#C6FF00]" />
         </div>
       </div>
 

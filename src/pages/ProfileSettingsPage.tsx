@@ -185,7 +185,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
                       setForm({ ...form, homeEquipment: next.length ? next : ['bodyweight'] });
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
-                      active ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--accent-text)]' : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+                      active ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]' : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                     }`}
                   >
                     {heq.replace('_', ' / ')}
@@ -263,37 +263,60 @@ export const ProfileSettingsPage: React.FC<Props> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">
-            Save Profile Changes
+          <button type="submit" className="h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm active:scale-[0.98] transition-all">
+            Save Profile
           </button>
           {saved && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" /> Profile Updated
+              <CheckCircle2 className="w-4 h-4" /> Saved
             </span>
           )}
         </div>
       </form>
 
       {/* Data Backup & Recovery */}
-      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-base">Offline Backup & Data Portability</h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            All data is stored locally in IndexedDB. Export a JSON snapshot anytime or restore from a backup.
+          <h2 className="font-semibold text-base">Data &amp; Backup</h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Stored locally on your device in IndexedDB. Export or restore a JSON snapshot anytime.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => exportStateAsJson(state)}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-semibold px-4 py-2 text-xs"
+            className="h-10 inline-flex items-center gap-2 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-4 text-xs"
           >
-            <Download className="w-4 h-4" /> Export JSON Backup
+            <Download className="w-4 h-4 text-[var(--accent-text)]" /> Export JSON
           </button>
-          <label className="cursor-pointer rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-4 py-2 text-xs font-semibold">
-            Import Backup
+          <label className="h-10 inline-flex items-center cursor-pointer rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] px-4 text-xs font-semibold">
+            Import JSON
             <input type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
           </label>
         </div>
+      </div>
+
+      {/* Privacy, Terms & Attribution */}
+      <div className="card p-5 sm:p-6 space-y-2 text-xs text-[var(--text-muted)]">
+        <div className="font-semibold text-[var(--text)]">Privacy, Terms &amp; Attribution</div>
+        <p className="leading-relaxed">
+          <strong className="text-[var(--text)]">Local-First Privacy:</strong> openPT stores all workouts, nutrition logs, and body metrics locally on your device with zero external tracking or account servers.
+        </p>
+        <p className="leading-relaxed">
+          <strong className="text-[var(--text)]">Terms of Use:</strong> openPT provides general fitness and nutrition tracking for informational purposes only and is not medical advice. Consult a qualified professional before starting any new training or diet program.
+        </p>
+        <p className="leading-relaxed">
+          <strong className="text-[var(--text)]">Exercise Media:</strong> Form demonstration GIFs credited to{' '}
+          <a
+            href="https://github.com/hasaneyldrm/exercises-dataset"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-[var(--text)] hover:text-[var(--accent-text)]"
+          >
+            hasaneyldrm/exercises-dataset
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

@@ -255,7 +255,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
               }
             : {
                 title: 'All Exercises Complete!',
-                subtitle: 'Tap Finish at the top to save your Warrior session & PRs.'
+                subtitle: 'Tap Finish at the top to save your session & PRs.'
               }
         );
       }

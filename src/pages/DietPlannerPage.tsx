@@ -256,7 +256,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                   data-day={d.dayIndex}
                   onClick={() => setSelectedDay(d.dayIndex)}
                   className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${active
-                    ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
+                    ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--text)]'
                     : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
                     }`}
                 >
@@ -319,7 +319,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                   onApplyFullDayPlan(today, activeDayPlan.meals);
                   showToast(`Logged all ${activeDayPlan.dayName} meals to Today!`);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-4 py-2.5 text-xs sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold px-4 py-2.5 text-xs sm:text-sm"
               >
                 <Utensils className="w-4 h-4" /> Log Full Day
               </button>

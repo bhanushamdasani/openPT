@@ -106,7 +106,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                 <div
                   key={s}
                   className={`h-1 rounded-full transition-colors ${
-                    step >= s ? 'bg-[#C8F135]' : 'bg-[var(--surface-muted)]'
+                    step >= s ? 'bg-[#C6FF00]' : 'bg-[var(--surface-muted)]'
                   }`}
                 />
               ))}
@@ -132,7 +132,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="Your name"
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)]"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)]"
                     />
                   </label>
 
@@ -153,7 +153,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                             }}
                             className={`py-2.5 rounded-xl text-xs font-semibold capitalize border transition-colors ${
                               active
-                                ? 'bg-[#C8F135] text-black border-[#C8F135]'
+                                ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
                                 : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                             }`}
                           >
@@ -172,7 +172,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       max={85}
                       value={form.age}
                       onChange={(e) => setForm({ ...form, age: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -184,7 +184,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       max={230}
                       value={form.heightCm}
                       onChange={(e) => setForm({ ...form, heightCm: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -195,7 +195,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       step="0.5"
                       value={form.weightKg}
                       onChange={(e) => setForm({ ...form, weightKg: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -206,7 +206,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       step="0.5"
                       value={form.targetWeightKg}
                       onChange={(e) => setForm({ ...form, targetWeightKg: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
                 </div>
@@ -228,7 +228,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                     haptic('tap');
                     setStep(2);
                   }}
-                  className="w-full rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
+                  className="w-full rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                 >
                   Continue <ArrowRight className="w-4 h-4" />
                 </button>
@@ -272,13 +272,13 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                         }}
                         className={`text-left rounded-xl p-3.5 border flex items-center gap-3 transition-colors ${
                           active
-                            ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
+                            ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--text)]'
                             : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                            active ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface)]'
+                            active ? 'bg-[#C6FF00] text-black' : 'bg-[var(--surface)]'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -312,7 +312,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                             onClick={() => toggleHomeEq(eq.id)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                               active
-                                ? 'bg-[#C8F135] border-[#C8F135] text-black font-semibold'
+                                ? 'bg-[#C6FF00] border-[#C6FF00] text-black font-semibold'
                                 : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                             }`}
                           >
@@ -342,7 +342,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       haptic('tap');
                       setStep(3);
                     }}
-                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
+                    className="flex-1 rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                   >
                     Continue <ArrowRight className="w-4 h-4" />
                   </button>
@@ -377,7 +377,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           onClick={() => toggleGoal(g.id)}
                           className={`py-2.5 px-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                             active
-                              ? 'bg-[#C8F135] text-black border-[#C8F135]'
+                              ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
                               : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                           }`}
                         >
@@ -397,7 +397,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                         type="time"
                         value={form.wakeTime}
                         onChange={(e) => setForm({ ...form, wakeTime: e.target.value })}
-                        className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono"
+                        className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono"
                       />
                     </label>
                     <div className="flex flex-wrap gap-1">
@@ -411,7 +411,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           }}
                           className={`px-2 py-0.5 rounded-md font-mono text-[10px] border ${
                             form.wakeTime === wt
-                              ? 'bg-[#C8F135] text-black border-[#C8F135] font-bold'
+                              ? 'bg-[#C6FF00] text-black border-[#C6FF00] font-bold'
                               : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                           }`}
                         >
@@ -429,7 +429,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                         step="500"
                         value={form.dailyStepTarget}
                         onChange={(e) => setForm({ ...form, dailyStepTarget: Number(e.target.value) })}
-                        className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono tabular-nums"
+                        className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono tabular-nums"
                       />
                     </label>
                     <div className="flex flex-wrap gap-1">
@@ -443,7 +443,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           }}
                           className={`px-2 py-0.5 rounded-md font-mono text-[10px] border ${
                             form.dailyStepTarget === st
-                              ? 'bg-[#C8F135] text-black border-[#C8F135] font-bold'
+                              ? 'bg-[#C6FF00] text-black border-[#C6FF00] font-bold'
                               : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                           }`}
                         >
@@ -491,7 +491,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={finish}
-                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
+                    className="flex-1 rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                   >
                     Start Plan <ArrowRight className="w-4 h-4" />
                   </button>

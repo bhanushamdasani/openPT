@@ -209,7 +209,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
                 setDays(d);
               }}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                days === d ? 'bg-[#C8F135] text-black' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                days === d ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               {d === 3 ? 'Next 3 Days' : 'Full 7 Days'}
@@ -220,7 +220,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
         {/* Cart Progress Bar */}
         <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
           <div
-            className="h-full bg-[#C8F135] transition-all duration-300"
+            className="h-full bg-[#C6FF00] transition-all duration-300"
             style={{ width: `${totalItems ? Math.round((checkedCount / totalItems) * 100) : 0}%` }}
           />
         </div>
@@ -246,13 +246,13 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
                         className={`w-full text-left rounded-xl px-3 py-2.5 flex items-center justify-between gap-3 border transition-colors ${
                           isDone
                             ? 'bg-[var(--surface-elevated)]/40 border-transparent opacity-50'
-                            : 'bg-[var(--surface-elevated)] border-[var(--border)] hover:border-[#C8F135]/40'
+                            : 'bg-[var(--surface-elevated)] border-[var(--border)] hover:border-[#C6FF00]/40'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
                             className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
-                              isDone ? 'bg-[#C8F135] border-[#C8F135] text-black' : 'border-[var(--text-muted)]/40'
+                              isDone ? 'bg-[#C6FF00] border-[#C6FF00] text-black' : 'border-[var(--text-muted)]/40'
                             }`}
                           >
                             {isDone && <Check className="w-3 h-3 stroke-[3]" />}
@@ -275,7 +275,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
 
         <button
           onClick={handleShare}
-          className="w-full rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-2.5 text-sm inline-flex items-center justify-center gap-2"
+          className="w-full rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-2.5 text-sm inline-flex items-center justify-center gap-2"
         >
           <Share2 className="w-4 h-4" /> Share Remaining List on WhatsApp
         </button>
