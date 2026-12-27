@@ -7,7 +7,6 @@ import {
   getWakeSyncedSchedule,
   MealTaskSummary,
   pickUpNextTask,
-  sumNutritionDay,
   toLogicalMinutes,
   WakeSyncedTask
 } from '../utils/calculations';
@@ -20,7 +19,7 @@ import {
 import { getToday, getTodayIndex } from '../utils/date';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { HeroActionCard } from '../components/dashboard/HeroActionCard';
-import { MacroGlanceCard } from '../components/dashboard/MacroGlanceCard';
+import { WakeWaterStrip } from '../components/dashboard/WakeWaterStrip';
 import { TodayTodoList } from '../components/dashboard/TodayTodoList';
 
 interface Props {
@@ -61,7 +60,6 @@ export const DashboardPage: React.FC<Props> = ({
   );
 
   const targets = calculateNutritionTargets(state.profile);
-  const todayNutrition = sumNutritionDay(state.nutritionLogs[today]);
   const todayWater = state.nutritionLogs[today]?.waterLiters ?? 0;
 
   const clockedWake = state.wakeClockInByDate?.[today];
@@ -208,10 +206,7 @@ export const DashboardPage: React.FC<Props> = ({
         greeting={greeting}
         dateLabel={now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
         streakDays={streakDays}
-        wakeTime={activeWake}
-        onClockInWake={onClockInWake}
         onOpenSleep={() => onNavigate('sleep-recovery')}
-        onOpenProfile={() => onNavigate('profile-settings')}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
@@ -221,15 +216,12 @@ export const DashboardPage: React.FC<Props> = ({
             onQuickLog={handleQuickLog}
             onSnooze={handleSnooze}
           />
-          <MacroGlanceCard
-            proteinLogged={todayNutrition.protein}
-            proteinTarget={targets.proteinGrams}
-            kcalLogged={todayNutrition.kcal}
-            kcalTarget={targets.calorieTarget}
+          <WakeWaterStrip
+            wakeTime={activeWake}
             waterLiters={todayWater}
             waterTarget={targets.waterLiters}
+            onClockInWake={onClockInWake}
             onAddWater={onQuickAddWater}
-            onOpenAnalytics={() => onNavigate('analytics')}
           />
         </div>
 
