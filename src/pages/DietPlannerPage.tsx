@@ -150,30 +150,42 @@ export const DietPlannerPage: React.FC<Props> = ({
     showToast(`Added ${selectedFood.name} to ${activeSlot}`);
   };
 
+  const format12h = (hhmm: string) => {
+    const [hStr, mStr] = hhmm.split(':');
+    const h = Number(hStr) || 0;
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${mStr ?? '00'} ${suffix}`;
+  };
+
   const handleShareDayPlan = async () => {
     haptic('tap');
-    const lines: string[] = [`*${activeDayPlan.dayName} Food Plan*`, ''];
+    const lines: string[] = [`*${activeDayPlan.dayName} Meal Plan* · 1 Serving`, ''];
     activeDayPlan.meals.forEach((meal) => {
-      const mealTime = dynSchedule.mealTimes[meal.slot] ?? meal.time;
+      const mealTime = format12h(dynSchedule.mealTimes[meal.slot] ?? meal.time);
       const cleanSlot =
         meal.slot === 'Pre-Workout'
           ? 'Evening Snack'
           : meal.slot === 'Post-Workout'
           ? 'After Gym'
           : meal.slot;
-      lines.push(`*${mealTime} · ${cleanSlot}* — ${meal.title}`);
+      lines.push(`*${mealTime} — ${cleanSlot}*`);
+      lines.push(meal.title);
       meal.items.forEach((item) => {
         const food = allFoods.find((f) => f.id === item.foodId);
         if (food) {
           const cleanName = food.name.replace(/\s*\([^)]*\)/g, '').trim();
           const isLiquid = /milk|buttermilk|curd|water/i.test(food.name);
-          const unit = isLiquid ? ' ml' : 'g';
+          const qty =
+            item.grams >= 1000
+              ? `${Number((item.grams / 1000).toFixed(2))} ${isLiquid ? 'L' : 'kg'}`
+              : `${item.grams}${isLiquid ? ' ml' : 'g'}`;
           const tag = food.state === 'raw_dry' ? ' (dry)' : '';
-          lines.push(`- ${cleanName}: ${item.grams}${unit}${tag}`);
+          lines.push(`• ${cleanName}: ${qty}${tag}`);
         }
       });
       if (meal.prepNote) {
-        lines.push(`  Note: ${meal.prepNote}`);
+        lines.push(`_Prep: ${meal.prepNote}_`);
       }
       lines.push('');
     });
