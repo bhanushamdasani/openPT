@@ -60,7 +60,15 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
               />
               <span className="text-[10px] text-slate-600 mt-1.5 font-medium">
                 Form demonstration · {exercise.primaryMuscle}
-                {exercise.secondaryMuscles.length > 0 ? ` + ${exercise.secondaryMuscles.join(', ')}` : ''}
+                {exercise.secondaryMuscles.length > 0 ? ` + ${exercise.secondaryMuscles.join(', ')}` : ''} ·{' '}
+                <a
+                  href="https://github.com/hasaneyldrm/exercises-dataset"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-slate-900"
+                >
+                  exercises-dataset
+                </a>
               </span>
             </div>
           )}
