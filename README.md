@@ -1,18 +1,23 @@
 # openPT
 
-Local-first, offline-capable Personal Training & Nutrition Progressive Web App (PWA).
+Offline-first workout tracker, Indian vegetarian diet planner, and sleep/weight PWA.
 
-- **Live App:** https://openpt-fitness.vercel.app
-- **Repository:** https://github.com/bhanushamdasani/openPT
+**Live:** https://openpt-fitness.vercel.app
 
-## Features
-- **Wake-Synced Daily Plan:** Dynamic schedule for training, meals, hydration, and sleep anchored to your wake time.
-- **Workout Planner & Live Logger:** Gym, Home, and Mix splits with tempo, target RIR, rest timers, HIIT interval timer, and progression tracking.
-- **Indian Vegetarian Nutrition Planner:** 7-day meal plans, macro & hydration tracking, and grocery list export.
-- **Sleep & Recovery:** 24-hour sleep tracking, caffeine cutoff, and readiness scoring.
-- **Offline-First Storage:** Local IndexedDB persistence with JSON backup export/import.
+## What's Inside
 
-## Development
+- **Today** — Wake-synced daily schedule for meals, hydration, training, and bedtime.
+- **Workout** — Gym, Home, and Mix splits with form GIFs, muscle maps, tempo/RIR targets, rest timer, HIIT timer, and PR tracking.
+- **Diet** — 7-day meal plans, macro & hydration logging, 3/7-day grocery list, and a kitchen-ready WhatsApp share format.
+- **Sleep & Progress** — 24h sleep & readiness check-ins, 7-day moving average weight chart, and body measurements.
+- **Local-First** — All data stays on-device in IndexedDB with JSON export/import and automatic dark/light theme sync.
+
+## Stack
+
+`React 18` · `TypeScript` · `Vite` · `Tailwind CSS` · `Recharts` · `IndexedDB` · `vite-plugin-pwa`
+
+## Run Locally
+
 ```bash
 npm install
 npm run dev
@@ -20,5 +25,7 @@ npm test
 npm run build
 ```
 
-## Credits & Attribution
-- **Exercise Demonstration GIFs:** [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)
+## Credits & License
+
+- Exercise form GIFs from [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (not covered by the app license).
+- App source licensed under [MIT](LICENSE).
