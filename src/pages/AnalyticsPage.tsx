@@ -5,7 +5,7 @@ import {
   computeWeightSeries,
   generateWeeklyReview
 } from '../utils/calculations';
-import { getTodayISO } from '../data/defaultData';
+import { getToday, toLocalISO } from '../utils/date';
 import {
   ResponsiveContainer,
   LineChart,
@@ -25,7 +25,7 @@ interface Props {
 type RangeKey = '7d' | '30d' | '90d' | '6m' | '1y';
 
 export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
-  const today = getTodayISO();
+  const today = getToday();
   const [range, setRange] = useState<RangeKey>('30d');
   const existing = state.bodyMetrics[today] ?? {
     date: today,
@@ -48,7 +48,7 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
     const daysMap: Record<RangeKey, number> = { '7d': 7, '30d': 30, '90d': 90, '6m': 180, '1y': 365 };
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - daysMap[range]);
-    const cutoffIso = cutoff.toISOString().slice(0, 10);
+    const cutoffIso = toLocalISO(cutoff);
     return full.filter((d) => d.date >= cutoffIso);
   }, [state.bodyMetrics, range]);
 

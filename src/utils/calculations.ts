@@ -22,32 +22,51 @@ export interface NutritionTargets {
 }
 
 /**
- * Mifflin-St Jeor (1990) BMR + TDEE & evidence-based macro targets.
- * Uses target/reference weight for protein scaling when BMI > 27 to avoid over-prescribing protein.
+ * Mifflin-St Jeor (1990) BMR + TDEE & proportional macro targets.
+ * Scales protein and calories proportionally for any body size, with safety guards
+ * for under-18 or underweight (BMI < 18.5) users.
  */
 export function calculateNutritionTargets(profile: UserProfile): NutritionTargets {
-  const sexOffset = profile.sex === 'male' ? 5 : -161;
-  const bmr = Math.round(10 * profile.weightKg + 6.25 * profile.heightCm - 5 * profile.age + sexOffset);
+  const age = Math.max(10, Math.min(100, profile.age || 25));
+  const heightCm = Math.max(100, Math.min(240, profile.heightCm || 170));
+  const weightKg = Math.max(30, Math.min(250, profile.weightKg || 70));
+  const heightM = heightCm / 100;
+  const bmi = weightKg / (heightM * heightM);
 
-  // Activity multiplier ~1.45 for 5-6x gym + ~8,500 daily steps (study-heavy lifestyle)
+  const sexOffset = profile.sex === 'male' ? 5 : -161;
+  const bmr = Math.round(10 * weightKg + 6.25 * heightCm - 5 * age + sexOffset);
+
   const stepFactor = profile.dailyStepTarget >= 9500 ? 1.5 : profile.dailyStepTarget >= 7500 ? 1.45 : 1.38;
   const estimatedTdee = Math.round(bmr * stepFactor);
 
-  const defaultDeficit = profile.goal === 'fat_loss_recomp' ? 600 : profile.goal === 'muscle_gain' ? -250 : 0;
-  const computedCalories = Math.max(1800, estimatedTdee - defaultDeficit);
+  const isUnder18OrUnderweight = age < 18 || bmi < 18.5;
+  const factor = isUnder18OrUnderweight
+    ? profile.goal === 'muscle_gain'
+      ? 1.08
+      : 1
+    : profile.goal === 'fat_loss_recomp'
+    ? 0.85
+    : profile.goal === 'muscle_gain'
+    ? 1.08
+    : 1;
+
+  const computedCalories = Math.max(bmr, Math.round(estimatedTdee * factor));
   const calorieTarget = profile.calorieOverride ?? computedCalories;
 
-  // Protein: ~1.85 g/kg of target/reference weight (clamped 135-175g)
-  const refWeight = Math.min(profile.weightKg, Math.max(profile.targetWeightKg, 78));
-  const computedProtein = Math.round(Math.min(175, Math.max(135, refWeight * 1.85)));
+  const refWeight = Math.min(weightKg, profile.targetWeightKg > 0 ? profile.targetWeightKg : weightKg);
+  const computedProtein = Math.round(refWeight * 1.6);
   const proteinGrams = profile.proteinOverride ?? computedProtein;
 
-  // Fat: ~0.75 g/kg reference weight or ~24% kcal (min 50g for hormonal health)
-  const fatGrams = Math.max(50, Math.round((calorieTarget * 0.24) / 9));
-  const remainingKcal = Math.max(200, calorieTarget - proteinGrams * 4 - fatGrams * 9);
+  // Fat: ~25% of calories (min 35g for hormonal health)
+  const fatGrams = Math.max(35, Math.round((calorieTarget * 0.25) / 9));
+  const remainingKcal = Math.max(120, calorieTarget - proteinGrams * 4 - fatGrams * 9);
   const carbGrams = Math.round(remainingKcal / 4);
-  const fibreGrams = Math.round((calorieTarget / 1000) * 15);
-  const waterLiters = Number(Math.max(3.0, Math.min(4.5, profile.weightKg * 0.035)).toFixed(1));
+  const fibreGrams = Math.round((calorieTarget / 1000) * 14);
+  const waterLiters = Number(Math.max(2.0, Math.min(4.5, weightKg * 0.035)).toFixed(1));
+
+  const formulaNote = isUnder18OrUnderweight
+    ? 'Under-18 or underweight profile: deficit disabled. Consult a healthcare professional for personalized guidance.'
+    : 'Mifflin-St Jeor (1990) ±10–15% individual variance. Calibrate using 14–21 day weight trends.';
 
   return {
     bmr,
@@ -59,8 +78,16 @@ export function calculateNutritionTargets(profile: UserProfile): NutritionTarget
     fibreGrams,
     waterLiters,
     deficitKcal: estimatedTdee - calorieTarget,
-    formulaNote: 'Mifflin-St Jeor (1990) ±10–15% individual variance. Calibrate using 14–21 day 7-day weight averages.'
+    formulaNote
   };
+}
+
+/**
+ * Timestamp-accurate workout duration in seconds, excluding paused intervals.
+ */
+export function elapsedSeconds(s: WorkoutSession, now = Date.now()): number {
+  const end = s.pausedAt ? Date.parse(s.pausedAt) : now;
+  return Math.max(0, Math.floor((end - Date.parse(s.startedAt) - (s.pausedMs ?? 0)) / 1000));
 }
 
 /**

@@ -5,7 +5,7 @@ import { WEEKLY_DIET_PLAN, PlannedMeal } from '../data/weeklyDietPlan';
 import { calculateNutritionTargets, generateDynamicScheduleForWakeTime, sumNutritionDay } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
 import { GroceryModal } from '../components/GroceryModal';
-import { getTodayISO } from '../data/defaultData';
+import { getToday, getTodayIndex } from '../utils/date';
 import {
   Plus,
   Trash2,
@@ -50,8 +50,8 @@ export const DietPlannerPage: React.FC<Props> = ({
   onApplyFullDayPlan,
   onAddWater
 }) => {
-  const today = getTodayISO();
-  const todayIdx = (new Date().getDay() + 6) % 7;
+  const today = getToday();
+  const todayIdx = getTodayIndex();
 
   const [tab, setTab] = useState<'weekly' | 'log' | 'db'>('weekly');
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);

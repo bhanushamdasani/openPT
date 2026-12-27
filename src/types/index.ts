@@ -170,6 +170,8 @@ export interface WorkoutSession {
   title: string;
   startedAt: string;
   completedAt: string | null;
+  pausedAt?: string | null;
+  pausedMs?: number;
   status: 'active' | 'paused' | 'completed' | 'abandoned';
   durationSeconds: number;
   totalVolumeKg: number;

@@ -11,12 +11,12 @@ import {
   WakeSyncedTask
 } from '../utils/calculations';
 import {
-  getLogicalTodayISO,
   getScheduleOffsetForDate,
   getTaskOverridesForDate,
   setScheduleOffsetForDate,
   setTaskOverridesForDate
 } from '../utils/storage';
+import { getToday, getTodayIndex } from '../utils/date';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
 import { HeroActionCard } from '../components/dashboard/HeroActionCard';
 import { MacroGlanceCard } from '../components/dashboard/MacroGlanceCard';
@@ -42,13 +42,13 @@ export const DashboardPage: React.FC<Props> = ({
   onApplyPlannedMeal,
   onClockInWake
 }) => {
-  const today = getLogicalTodayISO();
+  const today = getToday();
   const now = new Date();
   const hour = now.getHours();
   const greeting =
     hour < 5 ? 'Early Hours' : hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
-  const dayOfWeek = (now.getDay() + 6) % 7;
+  const dayOfWeek = getTodayIndex(now);
   const todayPlan = state.workoutPlan[dayOfWeek] ?? state.workoutPlan[0];
   const todayDiet = WEEKLY_DIET_PLAN[dayOfWeek] ?? WEEKLY_DIET_PLAN[0];
   const todayWorkoutDone = state.workoutSessions.some(

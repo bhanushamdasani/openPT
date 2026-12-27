@@ -6,6 +6,7 @@ import {
   BodyMetricLog,
   SleepRecoveryLog
 } from '../types';
+import { getToday } from '../utils/date';
 
 export const DEFAULT_PROFILE: UserProfile = {
   name: 'Athlete',
@@ -439,13 +440,7 @@ export const DEFAULT_SAVED_MEALS: SavedMealTemplate[] = [
   }
 ];
 
-export const getTodayISO = (): string => {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-};
+export const getTodayISO = (): string => getToday();
 
 export const createInitialTodayMetrics = (profile: UserProfile): Record<string, BodyMetricLog> => {
   const today = getTodayISO();

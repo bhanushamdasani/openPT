@@ -4,11 +4,13 @@ import {
   calculateReadiness,
   computeWeightSeries,
   detectScheduleConflicts,
+  elapsedSeconds,
   generateDynamicScheduleForWakeTime,
   getProgressionSuggestion,
   getWakeSyncedSchedule,
   toLogicalMinutes
 } from './calculations';
+import { getToday, getTodayIndex } from './date';
 import { generateWorkoutPlanForProfile } from './planGenerator';
 import { DEFAULT_PROFILE } from '../data/defaultData';
 import { EXERCISES } from '../data/exercises';
@@ -21,8 +23,79 @@ describe('openPT Core Calculations', () => {
     expect(res.bmr).toBe(2134);
     expect(res.calorieTarget).toBeGreaterThanOrEqual(2200);
     expect(res.calorieTarget).toBeLessThanOrEqual(2700);
-    expect(res.proteinGrams).toBeGreaterThanOrEqual(140);
-    expect(res.proteinGrams).toBeLessThanOrEqual(170);
+    expect(res.proteinGrams).toBe(136);
+  });
+
+  it('scales nutrition targets proportionally across 5 diverse profiles and guards under-18/underweight', () => {
+    const cases = [
+      {
+        label: '30yo woman 50kg fat loss',
+        profile: { ...DEFAULT_PROFILE, sex: 'female' as const, age: 30, heightCm: 158, weightKg: 50, targetWeightKg: 50, goal: 'fat_loss_recomp' as const },
+        minKcal: 1400,
+        maxKcal: 1500,
+        expectedProtein: 80
+      },
+      {
+        label: '25yo man 72kg muscle gain',
+        profile: { ...DEFAULT_PROFILE, sex: 'male' as const, age: 25, heightCm: 175, weightKg: 72, targetWeightKg: 76, goal: 'muscle_gain' as const },
+        minKcal: 2550,
+        maxKcal: 2800,
+        expectedProtein: 115
+      },
+      {
+        label: '28yo woman 62kg maintenance',
+        profile: { ...DEFAULT_PROFILE, sex: 'female' as const, age: 28, heightCm: 165, weightKg: 62, targetWeightKg: 62, goal: 'maintenance' as const },
+        minKcal: 1900,
+        maxKcal: 2050,
+        expectedProtein: 99
+      },
+      {
+        label: '16yo teen fat_loss goal disabled to maintenance',
+        profile: { ...DEFAULT_PROFILE, age: 16, heightCm: 170, weightKg: 65, targetWeightKg: 60, goal: 'fat_loss_recomp' as const },
+        minKcal: 2300,
+        maxKcal: 2500,
+        expectedProtein: 96
+      },
+      {
+        label: 'underweight adult BMI < 18.5 deficit disabled',
+        profile: { ...DEFAULT_PROFILE, sex: 'female' as const, age: 24, heightCm: 170, weightKg: 48, targetWeightKg: 52, goal: 'fat_loss_recomp' as const },
+        minKcal: 1750,
+        maxKcal: 1900,
+        expectedProtein: 77
+      }
+    ];
+
+    for (const c of cases) {
+      const res = calculateNutritionTargets(c.profile);
+      expect(res.calorieTarget, c.label).toBeGreaterThanOrEqual(c.minKcal);
+      expect(res.calorieTarget, c.label).toBeLessThanOrEqual(c.maxKcal);
+      expect(res.proteinGrams, c.label).toBe(c.expectedProtein);
+    }
+  });
+
+  it('keeps 2 AM on the previous logical day and calculates timestamp-accurate elapsedSeconds', () => {
+    const t = new Date(2026, 11, 28, 2, 0);
+    expect(getToday(t)).toBe('2026-12-27');
+    expect(getTodayIndex(t)).toBe(6);
+
+    const start = Date.parse('2026-12-27T10:00:00.000Z');
+    const session: WorkoutSession = {
+      id: 's1',
+      date: '2026-12-27',
+      dayName: 'Sunday',
+      title: 'Test',
+      startedAt: new Date(start).toISOString(),
+      completedAt: null,
+      pausedAt: new Date(start + 120_000).toISOString(),
+      pausedMs: 30_000,
+      status: 'paused',
+      durationSeconds: 0,
+      exercises: [],
+      totalVolumeKg: 0,
+      prsAchieved: [],
+      readinessAtStart: 80
+    };
+    expect(elapsedSeconds(session, start + 300_000)).toBe(90);
   });
 
   it('computes 7-day moving average weight accurately', () => {
@@ -119,7 +192,8 @@ describe('openPT Core Calculations', () => {
       heightCm: 165
     });
     expect(femaleTargets.bmr).toBeLessThan(1500);
-    expect(femaleTargets.calorieTarget).toBeGreaterThanOrEqual(1800);
+    expect(femaleTargets.calorieTarget).toBeGreaterThanOrEqual(femaleTargets.bmr);
+    expect(femaleTargets.calorieTarget).toBeLessThan(1800);
 
     const validIds = new Set(EXERCISES.map((e) => e.id));
 

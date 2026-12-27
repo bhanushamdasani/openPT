@@ -5,7 +5,7 @@ import { RESEARCH_SOURCES } from '../data/research';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
 import { generateDynamicScheduleForWakeTime } from '../utils/calculations';
 import { switchDayToHome } from '../utils/planGenerator';
-import { getTodayISO } from '../data/defaultData';
+import { getToday, getTodayIndex } from '../utils/date';
 import {
   Play,
   RefreshCw,
@@ -30,7 +30,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   onSwapExercise,
   onResetToSciencePlan
 }) => {
-  const todayIdx = (new Date().getDay() + 6) % 7;
+  const todayIdx = getTodayIndex();
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
   const [showScience, setShowScience] = useState(false);
@@ -46,7 +46,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
   const rawPlan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
   const plan = homeOverride ? switchDayToHome(rawPlan, state.profile) : rawPlan;
-  const today = getTodayISO();
+  const today = getToday();
   const clockedWake = state.wakeClockInByDate?.[today];
   const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
 

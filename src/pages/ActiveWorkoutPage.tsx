@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Exercise, LoggedSet, WorkoutSession } from '../types';
 import { EXERCISES } from '../data/exercises';
-import { calculateReadiness, getProgressionSuggestion } from '../utils/calculations';
+import { calculateReadiness, elapsedSeconds, getProgressionSuggestion } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
 import { playTimerChime } from '../utils/audioCue';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
@@ -110,17 +110,26 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     return () => clearInterval(t);
   }, [hiitRunning, hiitPhase, hiitCurrentRound, hiitRounds, hiitWorkSec, hiitRestSec]);
 
-  // Elapsed workout timer
+  const [liveElapsed, setLiveElapsed] = useState<number>(() =>
+    session ? elapsedSeconds(session) : 0
+  );
+
+  // Timestamp-accurate elapsed workout timer (survives backgrounding / tab switches)
   useEffect(() => {
-    if (!session || session.status !== 'active') return;
-    const interval = setInterval(() => {
-      onUpdateSession({
-        ...session,
-        durationSeconds: session.durationSeconds + 1
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [session?.id, session?.status, session?.durationSeconds]);
+    if (!session) {
+      setLiveElapsed(0);
+      return;
+    }
+    const sync = () => setLiveElapsed(elapsedSeconds(session));
+    sync();
+    if (session.status !== 'active') return;
+    const interval = setInterval(sync, 1000);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [session?.id, session?.status, session?.startedAt, session?.pausedAt, session?.pausedMs]);
 
   // Timestamp-accurate rest countdown timer (immune to background throttling)
   useEffect(() => {
@@ -335,6 +344,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
       ...session,
       status: 'completed',
       completedAt: new Date().toISOString(),
+      durationSeconds: elapsedSeconds(session),
       totalVolumeKg: computeVolume(session.exercises),
       prsAchieved: prs
     };
@@ -342,8 +352,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     onCompleteSession(finished);
   };
 
-  const mins = Math.floor(session.durationSeconds / 60);
-  const secs = session.durationSeconds % 60;
+  const mins = Math.floor(liveElapsed / 60);
+  const secs = liveElapsed % 60;
 
   return (
     <div className="space-y-5 pb-20">
@@ -363,12 +373,23 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </div>
 
           <button
-            onClick={() =>
-              onUpdateSession({
-                ...session,
-                status: session.status === 'active' ? 'paused' : 'active'
-              })
-            }
+            onClick={() => {
+              if (session.status === 'active') {
+                onUpdateSession({
+                  ...session,
+                  status: 'paused',
+                  pausedAt: new Date().toISOString()
+                });
+              } else {
+                const addedMs = session.pausedAt ? Math.max(0, Date.now() - Date.parse(session.pausedAt)) : 0;
+                onUpdateSession({
+                  ...session,
+                  status: 'active',
+                  pausedAt: null,
+                  pausedMs: (session.pausedMs ?? 0) + addedMs
+                });
+              }
+            }}
             className="p-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]"
             title={session.status === 'active' ? 'Pause' : 'Resume'}
           >
