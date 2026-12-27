@@ -208,6 +208,8 @@ export const DashboardPage: React.FC<Props> = ({
         greeting={greeting}
         dateLabel={now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
         streakDays={streakDays}
+        wakeTime={activeWake}
+        onClockInWake={onClockInWake}
         onOpenSleep={() => onNavigate('sleep-recovery')}
         onOpenProfile={() => onNavigate('profile-settings')}
       />
