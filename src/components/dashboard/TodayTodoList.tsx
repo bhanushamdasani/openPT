@@ -25,12 +25,12 @@ export const TodayTodoList: React.FC<Props> = ({
   const progressPct = tasks.length > 0 ? Math.round((completed.length / tasks.length) * 100) : 0;
 
   return (
-    <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden">
-      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] space-y-2">
+    <div className="card overflow-hidden">
+      <div className="px-5 py-4 border-b border-[var(--border)] space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold">Today’s To-Do</h2>
+          <h2 className="text-sm font-bold tracking-tight">Daily Protocol</h2>
           <span className="font-mono text-xs font-bold text-[var(--accent-text)] tabular-nums">
-            {completed.length}/{tasks.length}
+            {completed.length}/{tasks.length} done
           </span>
         </div>
         <div className="h-1.5 rounded-full bg-[var(--surface-elevated)] overflow-hidden">
@@ -46,20 +46,20 @@ export const TodayTodoList: React.FC<Props> = ({
           const isNext = currentTaskId ? task.id === currentTaskId : idx === 0;
           const actionText =
             task.kind === 'workout'
-              ? 'Train'
+              ? 'Lift'
               : task.kind === 'meal'
-              ? 'Fuel'
+              ? 'Log'
               : task.kind === 'hydration'
-              ? '+500ml'
+              ? '+500 ml'
               : task.kind === 'bedtime'
               ? 'Sleep'
-              : 'Log';
+              : 'Done';
 
           return (
             <div
               key={task.id}
-              className={`min-h-[52px] px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 ${
-                isNext ? 'bg-[var(--accent-soft)] border-l-2 border-[#C6FF00]' : ''
+              className={`min-h-[56px] px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2.5 transition-colors ${
+                isNext ? 'bg-[var(--surface-elevated)]/65' : ''
               }`}
             >
               <button

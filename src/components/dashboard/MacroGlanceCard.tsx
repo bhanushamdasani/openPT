@@ -29,10 +29,10 @@ export const MacroGlanceCard: React.FC<Props> = ({
   const kcalLeft = Math.max(0, Math.round(kcalTarget - kcalLogged));
 
   return (
-    <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-4">
+    <div className="card p-5 sm:p-6 space-y-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          Macro &amp; Hydration Glance
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          Fuel &amp; Hydration
         </span>
         <button
           type="button"
@@ -40,43 +40,43 @@ export const MacroGlanceCard: React.FC<Props> = ({
             haptic('tap');
             onOpenAnalytics();
           }}
-          className="min-h-[48px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
+          className="min-h-[36px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
         >
           Analytics <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-[var(--surface-elevated)] p-3.5 space-y-1.5">
+        <div className="card-elevated p-4 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">Protein</span>
+            <span className="text-[var(--text-muted)] font-medium">Protein</span>
             <span className="font-mono font-bold text-[var(--accent-text)] tabular-nums">{proteinPct}%</span>
           </div>
-          <div className="text-base font-mono font-bold tabular-nums">
-            {Math.round(proteinLogged)}g <span className="text-xs text-[var(--text-muted)]">/ {proteinTarget}g</span>
+          <div className="text-lg font-mono font-bold tabular-nums tracking-tight">
+            {Math.round(proteinLogged)}g <span className="text-xs font-medium text-[var(--text-muted)]">/ {proteinTarget}g</span>
           </div>
-          <div className="text-xs text-[var(--text-muted)] tabular-nums">{proteinLeft}g left</div>
+          <div className="text-[11px] text-[var(--text-muted)] tabular-nums">{proteinLeft}g remaining</div>
           <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
-            <div className="h-full bg-[#C6FF00]" style={{ width: `${proteinPct}%` }} />
+            <div className="h-full bg-[#C6FF00] transition-all duration-300" style={{ width: `${proteinPct}%` }} />
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--surface-elevated)] p-3.5 space-y-1.5">
+        <div className="card-elevated p-4 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">Calories</span>
+            <span className="text-[var(--text-muted)] font-medium">Calories</span>
             <span className="font-mono font-bold text-[#00F0FF] tabular-nums">{kcalPct}%</span>
           </div>
-          <div className="text-base font-mono font-bold tabular-nums">
-            {Math.round(kcalLogged)} <span className="text-xs text-[var(--text-muted)]">/ {kcalTarget}</span>
+          <div className="text-lg font-mono font-bold tabular-nums tracking-tight">
+            {Math.round(kcalLogged)} <span className="text-xs font-medium text-[var(--text-muted)]">/ {kcalTarget}</span>
           </div>
-          <div className="text-xs text-[var(--text-muted)] tabular-nums">{kcalLeft} kcal left</div>
+          <div className="text-[11px] text-[var(--text-muted)] tabular-nums">{kcalLeft} kcal remaining</div>
           <div className="h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">
-            <div className="h-full bg-[#00F0FF]" style={{ width: `${kcalPct}%` }} />
+            <div className="h-full bg-[#00F0FF] transition-all duration-300" style={{ width: `${kcalPct}%` }} />
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
         <div className="flex items-center gap-2 text-xs tabular-nums">
           <Droplets className="w-4 h-4 text-[#00F0FF]" />
           <span className="font-mono font-bold">{waterLiters.toFixed(1)}L</span>

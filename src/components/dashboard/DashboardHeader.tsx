@@ -37,11 +37,12 @@ export const DashboardHeader: React.FC<Props> = ({
             haptic('tap');
             onOpenSleep();
           }}
-          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] px-3.5 text-xs font-bold tabular-nums active:scale-95 transition-all"
+          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] px-3.5 text-xs font-bold tabular-nums active:scale-95 transition-all shadow-sm"
           aria-label="Open Sleep and Recovery"
         >
           <Flame className="w-4 h-4 text-[var(--accent-text)]" />
           <span>{streakDays}d</span>
+          <span className="text-[var(--text-muted)] font-medium hidden sm:inline">Streak</span>
         </button>
       </div>
     </div>

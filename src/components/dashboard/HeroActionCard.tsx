@@ -12,44 +12,44 @@ interface Props {
 export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) => {
   if (!task) {
     return (
-      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 text-center space-y-1">
-        <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
-          All Clear
+      <div className="card-glass p-6 text-center space-y-1.5">
+        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent-text)]">
+          Session Complete
         </div>
-        <div className="text-base font-bold">Every scheduled task for today is done.</div>
+        <div className="text-base font-bold">All training &amp; nutrition blocks logged today.</div>
       </div>
     );
   }
 
   const actionLabel =
     task.kind === 'meal'
-      ? `Quick Log ${task.mealSlot ?? 'Meal'}`
+      ? `Log ${task.mealSlot ?? 'Meal'}`
       : task.kind === 'workout'
-      ? 'Start Workout'
-      : 'Complete Now';
+      ? 'Start Lift'
+      : 'Mark Done';
 
   return (
-    <div className="rounded-2xl bg-[var(--surface)] border border-[#C6FF00]/40 p-5 space-y-4">
+    <div className="card-glass border-[var(--accent-border)] p-5 sm:p-6 space-y-5">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--accent-text)] tabular-nums">
-            <span>Up Next</span>
-            <span>·</span>
+        <div className="min-w-0 space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent-text)] tabular-nums">
+            <span>Next Up</span>
+            <span className="opacity-40">·</span>
             <span className="font-mono">{task.time}</span>
           </div>
-          <h2 className="text-lg font-bold mt-1 leading-snug">{task.title}</h2>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">{task.subtitle}</p>
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight leading-snug">{task.title}</h2>
+          <p className="text-xs text-[var(--text-muted)] leading-relaxed">{task.subtitle}</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => {
             haptic('success');
             onQuickLog(task);
           }}
-          className="min-h-[48px] w-full rounded-xl bg-[#C6FF00] text-black font-bold text-sm inline-flex items-center justify-center gap-2 active:scale-95 transition-all"
+          className="min-h-[46px] w-full rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-sm inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm"
         >
           <Check className="w-4 h-4" /> {actionLabel}
         </button>
@@ -60,9 +60,9 @@ export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) 
             haptic('tap');
             onSnooze();
           }}
-          className="min-h-[48px] w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+          className="min-h-[46px] w-full rounded-xl bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all hover:border-[var(--text-muted)]/40"
         >
-          <Clock className="w-4 h-4 text-[#00F0FF]" /> +30m Snooze
+          <Clock className="w-4 h-4 text-[#00F0FF]" /> +30m Shift
         </button>
       </div>
     </div>
