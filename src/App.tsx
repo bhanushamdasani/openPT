@@ -101,7 +101,13 @@ export function App() {
     loadAppState().then((loaded) => setState(loaded));
 
     const initial = getInitialTabFromUrl();
-    window.history.replaceState({ page: initial }, '', pageToUrl(initial));
+    const existingDepth =
+      typeof window.history.state?.depth === 'number' ? window.history.state.depth : 0;
+    window.history.replaceState(
+      { page: initial, depth: existingDepth },
+      '',
+      pageToUrl(initial)
+    );
 
     const onPopState = (e: PopStateEvent) => {
       const target = (e.state?.page as PageId | undefined) ?? getInitialTabFromUrl();
@@ -195,17 +201,27 @@ export function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    window.history.pushState({ page: nextPage }, '', pageToUrl(nextPage));
+    const currentDepth =
+      typeof window.history.state?.depth === 'number' ? window.history.state.depth : 0;
+    window.history.pushState(
+      { page: nextPage, depth: currentDepth + 1 },
+      '',
+      pageToUrl(nextPage)
+    );
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const goBack = () => {
     haptic('tap');
-    if (window.history.length > 1) {
+    const currentDepth =
+      typeof window.history.state?.depth === 'number' ? window.history.state.depth : 0;
+    if (currentDepth > 0) {
       window.history.back();
     } else {
-      navigate('dashboard');
+      window.history.replaceState({ page: 'dashboard', depth: 0 }, '', '/');
+      setPage('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
