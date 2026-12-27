@@ -110,8 +110,9 @@ export function App() {
 
   if (!state) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] text-sm">
-        Booting openPT...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[var(--bg)] text-[var(--text-muted)] text-sm">
+        <OpenPTLogo size="md" showWordmark={false} />
+        <span>Booting openPT...</span>
       </div>
     );
   }

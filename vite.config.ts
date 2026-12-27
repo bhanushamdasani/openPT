@@ -7,13 +7,22 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
+      includeAssets: [
+        'icon.svg',
+        'favicon-32x32.png',
+        'apple-touch-icon.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+        'openPT.svg',
+        'openPT-on-white.svg',
+        'openPT-coach.svg'
+      ],
       manifest: {
         name: 'openPT — Personal Training & Nutrition',
         short_name: 'openPT',
         description: 'Minimalist personal gym tracker, Indian vegetarian diet planner, sleep & weight PWA.',
-        theme_color: '#0A0B0E',
-        background_color: '#0A0B0E',
+        theme_color: '#040407',
+        background_color: '#040407',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
