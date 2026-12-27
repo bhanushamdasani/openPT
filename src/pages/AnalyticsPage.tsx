@@ -168,11 +168,11 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
         <div className="grid grid-cols-2 gap-3 text-xs">
           <label className="text-[var(--text-muted)]">
             Weight (kg)
-            <input type="number" step="0.1" value={weight} onChange={(e) => setWeight(Number(e.target.value))} className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] tabular-nums" />
+            <input type="number" inputMode="decimal" step="0.1" value={weight} onChange={(e) => setWeight(Number(e.target.value))} className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] tabular-nums" />
           </label>
           <label className="text-[var(--text-muted)]">
             Daily Steps
-            <input type="number" step="100" value={steps} onChange={(e) => setSteps(Number(e.target.value))} className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] tabular-nums" />
+            <input type="number" inputMode="numeric" step="100" value={steps} onChange={(e) => setSteps(Number(e.target.value))} className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] tabular-nums" />
           </label>
         </div>
 

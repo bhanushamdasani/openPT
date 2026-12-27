@@ -617,6 +617,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <div className="col-span-3">
                       <input
                         type="number"
+                        inputMode="decimal"
                         step="0.5"
                         value={st.weightKg}
                         onChange={(e) =>
@@ -628,6 +629,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <div className="col-span-3">
                       <input
                         type="number"
+                        inputMode="numeric"
                         value={st.reps}
                         onChange={(e) => updateSet(exIdx, setIdx, { reps: Number(e.target.value) })}
                         className="w-full rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2 py-1 text-sm tabular-nums"
@@ -636,6 +638,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <div className="col-span-2">
                       <input
                         type="number"
+                        inputMode="numeric"
                         min={0}
                         max={5}
                         value={st.rir}

@@ -21,17 +21,27 @@ import { WelcomeOnboarding } from './components/WelcomeOnboarding';
 import { OpenPTLogo } from './components/OpenPTLogo';
 
 import { DashboardPage } from './pages/DashboardPage';
-import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
-import { ActiveWorkoutPage } from './pages/ActiveWorkoutPage';
-import { DietPlannerPage } from './pages/DietPlannerPage';
-import { SleepRecoveryPage } from './pages/SleepRecoveryPage';
 
+const WorkoutPlannerPage = lazy(() =>
+  import('./pages/WorkoutPlannerPage').then((m) => ({ default: m.WorkoutPlannerPage }))
+);
+const ActiveWorkoutPage = lazy(() =>
+  import('./pages/ActiveWorkoutPage').then((m) => ({ default: m.ActiveWorkoutPage }))
+);
+const DietPlannerPage = lazy(() =>
+  import('./pages/DietPlannerPage').then((m) => ({ default: m.DietPlannerPage }))
+);
+const SleepRecoveryPage = lazy(() =>
+  import('./pages/SleepRecoveryPage').then((m) => ({ default: m.SleepRecoveryPage }))
+);
 const AnalyticsPage = lazy(() =>
   import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
 );
 const ProfileSettingsPage = lazy(() =>
   import('./pages/ProfileSettingsPage').then((m) => ({ default: m.ProfileSettingsPage }))
 );
+
+import { useRegisterSW } from 'virtual:pwa-register/react';
 
 import {
   Home,
@@ -95,7 +105,13 @@ export function App() {
   const [page, setPage] = useState<PageId>(getInitialTabFromUrl);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showIosInstall, setShowIosInstall] = useState(false);
   const [saveError, setSaveError] = useState(false);
+
+  const {
+    needRefresh: [needRefresh],
+    updateServiceWorker
+  } = useRegisterSW();
 
   useEffect(() => {
     loadAppState().then((loaded) => setState(loaded));
@@ -129,7 +145,27 @@ export function App() {
     window.addEventListener('offline', onOffline);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
+
+    // Detect iOS Safari (not yet installed to Home Screen)
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone =
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (isIos && !isStandalone && !localStorage.getItem('openpt_ios_install_dismissed')) {
+      setShowIosInstall(true);
+    }
+
+    // Idle-prefetch lazy tab chunks so switching tabs is instant
+    const prefetch = () => {
+      import('./pages/WorkoutPlannerPage');
+      import('./pages/DietPlannerPage');
+      import('./pages/SleepRecoveryPage');
+      import('./pages/ActiveWorkoutPage');
+    };
+    const idleTimer = window.setTimeout(prefetch, 1500);
+
     return () => {
+      window.clearTimeout(idleTimer);
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
@@ -538,6 +574,15 @@ export function App() {
 
           {/* Right Quick Actions */}
           <div className="flex items-center gap-2">
+            {needRefresh && (
+              <button
+                type="button"
+                onClick={() => updateServiceWorker(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#C6FF00] text-black px-3 py-1 text-[11px] font-bold active:scale-95 transition-all"
+              >
+                Update Ready
+              </button>
+            )}
             {isOffline && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full">
                 <WifiOff className="w-3 h-3" /> Offline
@@ -578,6 +623,23 @@ export function App() {
       {/* Main Content */}
       <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+          {showIosInstall && (
+            <div className="mb-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
+              <span className="text-[var(--text-muted)]">
+                Install <strong className="text-[var(--text)]">openPT</strong>: tap <strong className="text-[var(--text)]">Share</strong> → <strong className="text-[var(--text)]">Add to Home Screen</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('openpt_ios_install_dismissed', '1');
+                  setShowIosInstall(false);
+                }}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] font-semibold shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {saveError && (
             <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/25 px-4 py-2.5 text-xs text-rose-400">
               Could not save locally (storage may be full). Export a backup in Settings.
