@@ -512,8 +512,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 ex.exerciseId,
                 def.repRange,
                 state.workoutSessions,
-                readiness.score,
-                ex.jointPainReported
+                readiness.score
               )
             : null;
           const subId = def?.substitutions[0];
@@ -677,29 +676,13 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex items-center pt-1">
                 <button
                   onClick={() => addSet(exIdx)}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Set
                 </button>
-                <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                  <span>Joint Pain (0–10):</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10}
-                    value={ex.jointPainReported}
-                    onChange={(e) => {
-                      const next = session.exercises.map((item, i) =>
-                        i === exIdx ? { ...item, jointPainReported: Number(e.target.value) } : item
-                      );
-                      onUpdateSession({ ...session, exercises: next });
-                    }}
-                    className="w-12 rounded bg-[var(--surface-elevated)] border border-[var(--border)] px-1.5 py-0.5 text-center tabular-nums"
-                  />
-                </div>
               </div>
             </div>
           );

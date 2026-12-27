@@ -30,9 +30,6 @@ export const DEFAULT_PROFILE: UserProfile = {
   fixedCommitmentStart: '18:30',
   fixedCommitmentEnd: '20:00',
   bedtimeTarget: '22:00',
-  kneePainLevel: 2,
-  elbowPainLevel: 2,
-  injuryNotes: 'Intermittent mild elbow and knee discomfort; prioritize neutral grips and pain-free knee ROM.',
   availableEquipment: [
     'Leg Press',
     'Chest Press Machine',
@@ -474,8 +471,6 @@ export const createInitialTodaySleep = (): Record<string, SleepRecoveryLog> => {
       sleepQuality: 3,
       energyOnWaking: 3,
       muscleSoreness: 2,
-      kneePain: 2,
-      elbowPain: 2,
       caffeineCutoffMet: true,
       notes: 'Initial baseline entry.'
     }

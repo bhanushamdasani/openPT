@@ -180,7 +180,6 @@ export function App() {
           exerciseName: def?.name ?? item.exerciseId,
           primaryMuscle: def?.primaryMuscle ?? 'Chest',
           notes: '',
-          jointPainReported: 0,
           sets: Array.from({ length: item.sets }, (_, idx) => ({
             id: `s-${Date.now()}-${item.exerciseId}-${idx}`,
             type: 'working' as const,
@@ -397,8 +396,6 @@ export function App() {
         sleepQuality: existingSleep?.sleepQuality ?? 4,
         energyOnWaking: existingSleep?.energyOnWaking ?? 4,
         muscleSoreness: existingSleep?.muscleSoreness ?? 2,
-        kneePain: existingSleep?.kneePain ?? prev.profile.kneePainLevel,
-        elbowPain: existingSleep?.elbowPain ?? prev.profile.elbowPainLevel,
         caffeineCutoffMet: existingSleep?.caffeineCutoffMet ?? true,
         notes: `Synced from ${wakeHHMM} Wake Clock-In`
       };

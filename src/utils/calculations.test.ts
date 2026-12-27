@@ -46,8 +46,6 @@ describe('openPT Core Calculations', () => {
       sleepQuality: 2,
       energyOnWaking: 2,
       muscleSoreness: 4,
-      kneePain: 5,
-      elbowPain: 2,
       caffeineCutoffMet: false,
       notes: ''
     });
@@ -55,7 +53,7 @@ describe('openPT Core Calculations', () => {
     expect(low.label).toBe('Low Recovery');
   });
 
-  it('suggests weight increase only when top of rep range is met with low joint pain', () => {
+  it('suggests weight increase only when top of rep range is met with good readiness', () => {
     const sessions: WorkoutSession[] = [
       {
         id: 'w1',
@@ -75,7 +73,6 @@ describe('openPT Core Calculations', () => {
             exerciseName: 'Leg Press',
             primaryMuscle: 'Quadriceps',
             notes: '',
-            jointPainReported: 1,
             sets: [
               { id: '1', type: 'working', weightKg: 80, reps: 12, rir: 2, completed: true },
               { id: '2', type: 'working', weightKg: 80, reps: 12, rir: 2, completed: true },
@@ -86,11 +83,11 @@ describe('openPT Core Calculations', () => {
       }
     ];
 
-    const inc = getProgressionSuggestion('leg-press', [10, 12], sessions, 82, 1);
+    const inc = getProgressionSuggestion('leg-press', [10, 12], sessions, 82);
     expect(inc?.action).toBe('increase_weight');
     expect(inc?.suggestedWeightKg).toBe(85);
 
-    const deload = getProgressionSuggestion('leg-press', [10, 12], sessions, 82, 5);
+    const deload = getProgressionSuggestion('leg-press', [10, 12], sessions, 45);
     expect(deload?.action).toBe('deload');
   });
 

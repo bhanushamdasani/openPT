@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppState, SleepRecoveryLog } from '../types';
 import { calculateReadiness, generateDynamicScheduleForWakeTime } from '../utils/calculations';
 import { getTodayISO } from '../data/defaultData';
-import { Moon, ShieldAlert, CheckCircle2, Coffee } from 'lucide-react';
+import { Moon, CheckCircle2, Coffee } from 'lucide-react';
 
 interface Props {
   state: AppState;
@@ -21,8 +21,6 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
     sleepQuality: 4,
     energyOnWaking: 4,
     muscleSoreness: 2,
-    kneePain: state.profile.kneePainLevel,
-    elbowPain: state.profile.elbowPainLevel,
     caffeineCutoffMet: true,
     notes: ''
   };
@@ -53,7 +51,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Sleep &amp; Recovery</h1>
         <p className="text-sm text-[var(--text-muted)]">
-          Track sleep duration, caffeine cutoff, and joint readiness.
+          Track sleep duration, caffeine cutoff, and recovery readiness.
         </p>
       </div>
 
@@ -149,23 +147,6 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
             Muscle Soreness (1=Fresh, 5=Very Sore): <strong className="text-[var(--text)]">{form.muscleSoreness}</strong>
             <input type="range" min={1} max={5} value={form.muscleSoreness} onChange={(e) => setForm({ ...form, muscleSoreness: Number(e.target.value) })} className="w-full mt-2 accent-amber-500" />
           </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-amber-500/10 border border-amber-500/20 p-4">
-          <div>
-            <div className="flex justify-between text-xs font-medium mb-1">
-              <span className="inline-flex items-center gap-1.5"><ShieldAlert className="w-3.5 h-3.5 text-amber-400" /> Knee Discomfort</span>
-              <span className="font-mono font-semibold">{form.kneePain}/10</span>
-            </div>
-            <input type="range" min={0} max={10} value={form.kneePain} onChange={(e) => setForm({ ...form, kneePain: Number(e.target.value) })} className="w-full accent-amber-500" />
-          </div>
-          <div>
-            <div className="flex justify-between text-xs font-medium mb-1">
-              <span className="inline-flex items-center gap-1.5"><ShieldAlert className="w-3.5 h-3.5 text-amber-400" /> Elbow Discomfort</span>
-              <span className="font-mono font-semibold">{form.elbowPain}/10</span>
-            </div>
-            <input type="range" min={0} max={10} value={form.elbowPain} onChange={(e) => setForm({ ...form, elbowPain: Number(e.target.value) })} className="w-full accent-amber-500" />
-          </div>
         </div>
 
         <label className="flex items-center gap-2.5 text-xs font-medium cursor-pointer">

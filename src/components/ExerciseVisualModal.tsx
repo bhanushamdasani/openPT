@@ -1,7 +1,7 @@
 import React from 'react';
 import { Exercise } from '../types';
 import { MuscleAnatomySvg } from './MuscleAnatomySvg';
-import { X, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { X, AlertTriangle } from 'lucide-react';
 
 interface Props {
   exercise: Exercise | null;
@@ -88,20 +88,13 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
           </div>
         </div>
 
-        {/* Mistakes & Joint Safety */}
+        {/* Mistakes */}
         <div className="space-y-2 text-xs">
           <div className="flex items-start gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <strong className="text-amber-300">Avoid: </strong>
               <span className="text-[var(--text-muted)]">{exercise.commonMistakes.join(' • ')}</span>
-            </div>
-          </div>
-          <div className="flex items-start gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-emerald-300">Joint Safety: </strong>
-              <span className="text-[var(--text-muted)]">{exercise.jointNotes}</span>
             </div>
           </div>
         </div>

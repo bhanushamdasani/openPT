@@ -9,8 +9,6 @@ import { getTodayISO } from '../data/defaultData';
 import {
   Play,
   RefreshCw,
-  ShieldCheck,
-  AlertCircle,
   ChevronDown,
   ChevronUp,
   Flame,
@@ -47,7 +45,6 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
   const rawPlan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
   const plan = homeOverride ? switchDayToHome(rawPlan, state.profile) : rawPlan;
-  const jointAlert = state.profile.kneePainLevel >= 4 || state.profile.elbowPainLevel >= 4;
   const today = getTodayISO();
   const clockedWake = state.wakeClockInByDate?.[today];
   const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
@@ -107,15 +104,6 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           </button>
         </div>
       </div>
-
-      {jointAlert && (
-        <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>
-            Joint guard active (Knee {state.profile.kneePainLevel}/10, Elbow {state.profile.elbowPainLevel}/10). Use <strong>Swap</strong> on any movement if needed.
-          </span>
-        </div>
-      )}
 
       {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
       <div
@@ -234,11 +222,6 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                             <span className="font-mono text-[11px]">Tempo {ex.tempo}</span>
                             <span>·</span>
                             <span className="font-mono text-[11px]">RIR {ex.targetRIR}</span>
-                            {ex.kneeFriendly && ex.elbowFriendly && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400/80">
-                                <ShieldCheck className="w-3 h-3" /> Safe
-                              </span>
-                            )}
                           </div>
                           <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
                             {ex.setup}

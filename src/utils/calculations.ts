@@ -112,29 +112,22 @@ export function calculateReadiness(sleep?: SleepRecoveryLog): ReadinessAssessmen
   );
   const sleepDebtHours = Number(Math.max(0, 7.5 - totalSleepHours).toFixed(2));
 
-  // Sleep component (0-45)
+  // Sleep component (0-55)
   const sleepRatio = Math.min(1, totalSleepHours / 7.5);
-  const sleepPts = sleepRatio * 35 + (sleep.sleepQuality / 5) * 10;
+  const sleepPts = sleepRatio * 45 + (sleep.sleepQuality / 5) * 10;
 
-  // Energy & Soreness component (0-30)
-  const energyPts = (sleep.energyOnWaking / 5) * 15;
-  const sorenessPts = ((6 - sleep.muscleSoreness) / 5) * 15;
+  // Energy & Soreness component (0-45)
+  const energyPts = (sleep.energyOnWaking / 5) * 22.5;
+  const sorenessPts = ((6 - sleep.muscleSoreness) / 5) * 22.5;
 
-  // Joint comfort component (0-25)
-  const maxJointPain = Math.max(sleep.kneePain, sleep.elbowPain);
-  const jointPts = Math.max(0, 25 - maxJointPain * 2.5);
-
-  const score = Math.round(Math.min(100, Math.max(15, sleepPts + energyPts + sorenessPts + jointPts)));
+  const score = Math.round(Math.min(100, Math.max(15, sleepPts + energyPts + sorenessPts)));
 
   let label: ReadinessAssessment['label'] = 'Optimal';
   let recommendation = 'Readiness is solid. Proceed with today’s planned sets and aim for controlled progression.';
 
-  if (score < 55 || totalSleepHours < 5.5 || maxJointPain >= 5) {
+  if (score < 55 || totalSleepHours < 5.5) {
     label = 'Low Recovery';
-    recommendation =
-      maxJointPain >= 5
-        ? `Joint discomfort (${maxJointPain}/10) is elevated. Swap irritating movements for joint-friendly alternatives and reduce volume by 30%.`
-        : `Total sleep (${totalSleepHours}h) is low. Reduce working sets by 30%, cap RIR at 3, or switch to Zone 2 walk + mobility.`;
+    recommendation = `Total sleep (${totalSleepHours}h) is low. Reduce working sets by 30%, cap RIR at 3, or switch to Zone 2 walk + mobility.`;
   } else if (score < 75) {
     label = 'Moderate';
     recommendation = 'Moderate readiness. Complete planned volume at 2–3 RIR without forcing heavy PRs today.';
@@ -146,7 +139,7 @@ export function calculateReadiness(sleep?: SleepRecoveryLog): ReadinessAssessmen
     totalSleepHours,
     sleepDebtHours,
     recommendation,
-    disclaimer: 'Estimate derived from logged sleep, soreness, and joint pain; not a medical or HRV measurement.'
+    disclaimer: 'Estimate derived from logged sleep, energy, and soreness; not a medical or HRV measurement.'
   };
 }
 
@@ -158,14 +151,13 @@ export interface ProgressionSuggestion {
 
 /**
  * Double-progression engine:
- * Checks last completed session for the same exercise, joint pain, and readiness.
+ * Checks last completed session for the same exercise and readiness.
  */
 export function getProgressionSuggestion(
   exerciseId: string,
   repRange: [number, number],
   sessions: WorkoutSession[],
-  readinessScore: number,
-  currentJointPain: number
+  readinessScore: number
 ): ProgressionSuggestion | null {
   const completed = sessions
     .filter((s) => s.status === 'completed')
@@ -189,15 +181,15 @@ export function getProgressionSuggestion(
   const minReps = Math.min(...workingSets.map((s) => s.reps));
   const avgRir = workingSets.reduce((a, b) => a + b.rir, 0) / workingSets.length;
 
-  if (currentJointPain >= 4 || readinessScore < 55) {
+  if (readinessScore < 55) {
     return {
       action: 'deload',
       suggestedWeightKg: Math.max(0, Number((avgWeight * 0.9).toFixed(1))),
-      message: `Hold or reduce load ~10% (${Math.max(0, Number((avgWeight * 0.9).toFixed(1)))} kg) due to joint pain/low readiness.`
+      message: `Hold or reduce load ~10% (${Math.max(0, Number((avgWeight * 0.9).toFixed(1)))} kg) due to low readiness.`
     };
   }
 
-  if (minReps >= repRange[1] && avgRir >= 1 && prevEx.jointPainReported <= 2) {
+  if (minReps >= repRange[1] && avgRir >= 1) {
     const step = avgWeight >= 50 ? 5 : 2.5;
     const nextWeight = Number((avgWeight + step).toFixed(1));
     return {

@@ -76,9 +76,6 @@ export interface UserProfile {
   fixedCommitmentStart: string; // e.g. "18:30"
   fixedCommitmentEnd: string; // e.g. "20:00"
   bedtimeTarget: string; // e.g. "22:00"
-  kneePainLevel: number; // 0-10
-  elbowPainLevel: number; // 0-10
-  injuryNotes: string;
   availableEquipment: EquipmentType[];
   calorieOverride: number | null;
   proteinOverride: number | null;
@@ -93,9 +90,6 @@ export interface Exercise {
   secondaryMuscles: MuscleGroup[];
   equipment: EquipmentType;
   difficulty: 'Beginner' | 'Intermediate';
-  kneeFriendly: boolean;
-  elbowFriendly: boolean;
-  jointNotes: string;
   defaultSets: number;
   repRange: [number, number];
   restSeconds: number;
@@ -167,7 +161,6 @@ export interface LoggedExercise {
   primaryMuscle: MuscleGroup;
   sets: LoggedSet[];
   notes: string;
-  jointPainReported: number;
 }
 
 export interface WorkoutSession {
@@ -260,8 +253,6 @@ export interface SleepRecoveryLog {
   sleepQuality: number; // 1-5
   energyOnWaking: number; // 1-5
   muscleSoreness: number; // 1-5
-  kneePain: number; // 0-10
-  elbowPain: number; // 0-10
   caffeineCutoffMet: boolean;
   notes: string;
 }
