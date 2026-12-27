@@ -36,6 +36,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [showScience, setShowScience] = useState(false);
   const [syncedToast, setSyncedToast] = useState(false);
   const [homeOverride, setHomeOverride] = useState(false);
+  const [collapsedBlocks, setCollapsedBlocks] = useState<Record<string, boolean>>({});
   const dayStripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -176,74 +177,83 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
         {/* Clean Exercise Cards with Live GIF Previews */}
         <div className="space-y-4">
-          {plan.blocks.map((block) => (
-            <div key={block.id} className="space-y-2">
-              <div className="flex items-center justify-between text-xs px-1">
-                <span className="font-semibold text-[var(--text)]">{block.title}</span>
-                <span className="text-[var(--text-muted)] font-mono">
-                  {block.restSeconds}s rest
-                </span>
-              </div>
+          {plan.blocks.map((block) => {
+            const isCollapsed = !!collapsedBlocks[block.id];
+            return (
+              <div key={block.id} className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsedBlocks((prev) => ({ ...prev, [block.id]: !prev[block.id] }))
+                  }
+                  className="w-full flex items-center justify-between text-xs px-1 py-1 text-left hover:text-[var(--accent-text)] transition-colors"
+                >
+                  <span className="font-semibold text-[var(--text)]">{block.title}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] font-mono">
+                    <span>{block.exercises.length} exercises · {block.restSeconds}s rest</span>
+                    {isCollapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+                  </span>
+                </button>
 
-              <div className="space-y-2">
-                {block.exercises.map((item) => {
-                  const ex = EXERCISES.find((e) => e.id === item.exerciseId);
-                  if (!ex) return null;
-                  const subId = ex.substitutions[0];
-                  const subEx = EXERCISES.find((e) => e.id === subId);
+                {!isCollapsed && (
+                  <div className="space-y-2">
+                    {block.exercises.map((item) => {
+                      const ex = EXERCISES.find((e) => e.id === item.exerciseId);
+                      if (!ex) return null;
+                      const subId = ex.substitutions[0];
+                      const subEx = EXERCISES.find((e) => e.id === subId);
 
-                  return (
-                    <div
-                      key={ex.id}
-                      className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 flex items-center justify-between gap-3 hover:border-emerald-500/30 transition-colors"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setVisualEx(ex)}
-                        className="flex items-center gap-3 min-w-0 text-left flex-1"
-                      >
-                        {ex.gifUrl && (
-                          <img
-                            src={ex.gifUrl}
-                            alt={ex.name}
-                            loading="lazy"
-                            className="w-14 h-14 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="font-semibold text-sm truncate">{ex.name}</div>
-                          <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                            <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
-                            <span>·</span>
-                            <span className="font-mono tabular-nums text-[var(--text)]">
-                              {item.sets} × {item.repRange[0] === item.repRange[1] ? `${item.repRange[0]}s` : `${item.repRange[0]}–${item.repRange[1]}`}
-                            </span>
-                            <span>·</span>
-                            <span className="font-mono text-[11px]">Tempo {ex.tempo}</span>
-                            <span>·</span>
-                            <span className="font-mono text-[11px]">RIR {ex.targetRIR}</span>
-                          </div>
-                          <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
-                            {ex.setup}
-                          </p>
-                        </div>
-                      </button>
-
-                      {subEx && (
-                        <button
-                          onClick={() => onSwapExercise(selectedDay, block.id, ex.id, subEx.id)}
-                          title={`Swap to ${subEx.name}`}
-                          className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
+                      return (
+                        <div
+                          key={ex.id}
+                          className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 flex items-center justify-between gap-3 hover:border-emerald-500/30 transition-colors"
                         >
-                          <RefreshCw className="w-3 h-3" /> Swap
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
+                          <button
+                            type="button"
+                            onClick={() => setVisualEx(ex)}
+                            className="flex items-center gap-3 min-w-0 text-left flex-1"
+                          >
+                            {ex.gifUrl && (
+                              <img
+                                src={ex.gifUrl}
+                                alt={ex.name}
+                                loading="lazy"
+                                className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-semibold text-sm truncate">{ex.name}</div>
+                              <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                                <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
+                                <span>·</span>
+                                <span className="font-mono tabular-nums text-[var(--text)]">
+                                  {item.sets} × {item.repRange[0] === item.repRange[1] ? `${item.repRange[0]}s` : `${item.repRange[0]}–${item.repRange[1]}`}
+                                </span>
+                                <span>·</span>
+                                <span className="font-mono text-[11px]">Tempo {ex.tempo}</span>
+                                <span>·</span>
+                                <span className="font-mono text-[11px]">RIR {ex.targetRIR}</span>
+                              </div>
+                            </div>
+                          </button>
+
+                          {subEx && (
+                            <button
+                              onClick={() => onSwapExercise(selectedDay, block.id, ex.id, subEx.id)}
+                              title={`Swap to ${subEx.name}`}
+                              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
+                            >
+                              <RefreshCw className="w-3 h-3" /> Swap
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-[var(--text-muted)]">

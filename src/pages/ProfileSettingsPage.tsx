@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AppState, EquipmentType, HomeEquipment, TrainingMode, UserProfile } from '../types';
 import { calculateNutritionTargets } from '../utils/calculations';
 import { exportStateAsJson } from '../utils/storage';
-import { CheckCircle2, Download, Moon, RotateCcw, Sun } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Download, Moon, RotateCcw, Sun } from 'lucide-react';
 import { OpenPTLogo } from '../components/OpenPTLogo';
 
 interface Props {
@@ -41,6 +41,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
 }) => {
   const [form, setForm] = useState<UserProfile>(state.profile);
   const [saved, setSaved] = useState(false);
+  const [showEquipment, setShowEquipment] = useState(false);
 
   const targets = calculateNutritionTargets(form);
 
@@ -228,10 +229,18 @@ export const ProfileSettingsPage: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Available Gym Equipment */}
-        <div className="space-y-2">
-          <div className="text-xs font-semibold text-[var(--text-muted)]">Available Commercial Gym Equipment</div>
-          <div className="flex flex-wrap gap-2">
+        {/* Available Gym Equipment (Collapsible) */}
+        <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setShowEquipment((v) => !v)}
+            className="w-full flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] py-1"
+          >
+            <span>Gym Equipment ({form.availableEquipment.length}/{ALL_EQUIPMENT.length})</span>
+            {showEquipment ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+          {showEquipment && (
+            <div className="flex flex-wrap gap-2">
             {ALL_EQUIPMENT.map((eq) => {
               const active = form.availableEquipment.includes(eq);
               return (
@@ -249,7 +258,8 @@ export const ProfileSettingsPage: React.FC<Props> = ({
                 </button>
               );
             })}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-3">

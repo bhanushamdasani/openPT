@@ -20,7 +20,9 @@ import {
   ExternalLink,
   Utensils,
   Share2,
-  ShoppingCart
+  ShoppingCart,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 interface Props {
@@ -55,6 +57,7 @@ export const DietPlannerPage: React.FC<Props> = ({
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [toast, setToast] = useState<string | null>(null);
   const [groceryOpen, setGroceryOpen] = useState(false);
+  const [expandedMeals, setExpandedMeals] = useState<Record<string, boolean>>({});
   const dayStripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -327,71 +330,96 @@ export const DietPlannerPage: React.FC<Props> = ({
             {activeDayPlan.meals.map((meal) => {
               const macros = computeMealMacros(meal);
               const aiPrompt = `${meal.title} healthy Indian vegetarian recipe calories protein macros`;
+              const mealKey = `${activeDayPlan.dayIndex}-${meal.slot}`;
+              const isExpanded = !!expandedMeals[mealKey];
 
               return (
-                <div key={`${activeDayPlan.dayIndex}-${meal.slot}`} className="card p-4 sm:p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text)]">
-                        <Clock className="w-3 h-3 text-[var(--accent-text)]" /> {dynSchedule.mealTimes[meal.slot] ?? meal.time}
-                      </span>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        {meal.slot}
-                      </span>
-                    </div>
+                <div key={mealKey} className="card p-4 sm:p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedMeals((prev) => ({ ...prev, [mealKey]: !prev[mealKey] }))
+                      }
+                      className="flex-1 min-w-0 text-left space-y-1"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-elevated)] text-[var(--text)]">
+                          <Clock className="w-3 h-3 text-[var(--accent-text)]" /> {dynSchedule.mealTimes[meal.slot] ?? meal.time}
+                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          {meal.slot}
+                        </span>
+                        <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
+                          {macros.kcal} kcal · <strong className="text-[var(--accent-text)]">{macros.protein}g P</strong>
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-sm sm:text-base leading-snug">{meal.title}</h3>
+                    </button>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                        {macros.kcal} kcal · <strong className="text-[var(--accent-text)]">{macros.protein}g P</strong>
-                      </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
-                        onClick={() => openRecipeAndCalorieSearch(aiPrompt)}
-                        title="Search Google (AI Overview + all recipe & calorie references)"
-                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] text-xs font-semibold px-2.5 py-1.5"
-                      >
-                        <Sparkles className="w-3 h-3 text-[var(--accent-text)]" /> Recipe &amp; Info <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
-                      </button>
-                      <button
+                        type="button"
                         onClick={() => {
                           onApplyPlannedMeal(today, meal);
                           showToast(`Logged ${meal.slot} (${macros.protein}g P)`);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#C8F135] hover:opacity-90 text-black text-xs font-bold px-3 py-1.5"
+                        className="h-9 inline-flex items-center gap-1 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black text-xs font-bold px-3"
                       >
                         <Plus className="w-3.5 h-3.5" /> Log
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedMeals((prev) => ({ ...prev, [mealKey]: !prev[mealKey] }))
+                        }
+                        className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
+                        aria-label={isExpanded ? 'Collapse meal details' : 'Expand meal details'}
+                      >
+                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
 
-                  <div>
-                    <h3 className="font-bold text-base">{meal.title}</h3>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">{meal.prepNote}</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {meal.items.map((item, idx) => {
-                      const food = allFoods.find((f) => f.id === item.foodId);
-                      if (!food) return null;
-                      const r = item.grams / food.servingSize;
-                      return (
-                        <div
-                          key={`${item.foodId}-${idx}`}
-                          className="card-elevated px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                  {isExpanded && (
+                    <div className="pt-2 border-t border-[var(--border)] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-[var(--text-muted)]">{meal.prepNote}</p>
+                        <button
+                          type="button"
+                          onClick={() => openRecipeAndCalorieSearch(aiPrompt)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] text-xs font-semibold px-2.5 py-1.5 shrink-0"
                         >
-                          <div className="min-w-0">
-                            <div className="font-medium truncate">{food.name}</div>
-                            <div className="text-[11px] text-[var(--text-muted)]">
-                              {food.state === 'raw_dry' ? 'Weigh Raw/Dry' : 'Cooked/Ready'}
+                          <Sparkles className="w-3 h-3 text-[var(--accent-text)]" /> Recipe &amp; Info <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {meal.items.map((item, idx) => {
+                          const food = allFoods.find((f) => f.id === item.foodId);
+                          if (!food) return null;
+                          const r = item.grams / food.servingSize;
+                          return (
+                            <div
+                              key={`${item.foodId}-${idx}`}
+                              className="card-elevated px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="min-w-0">
+                                <div className="font-medium truncate">{food.name}</div>
+                                <div className="text-[11px] text-[var(--text-muted)]">
+                                  {food.state === 'raw_dry' ? 'Weigh Raw/Dry' : 'Cooked/Ready'}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0 font-mono tabular-nums">
+                                <div className="font-semibold text-[var(--text)]">{item.grams}g/ml</div>
+                                <div className="text-[11px] text-emerald-400">{(food.protein * r).toFixed(1)}g P</div>
+                              </div>
                             </div>
-                          </div>
-                          <div className="text-right shrink-0 font-mono tabular-nums">
-                            <div className="font-semibold text-[var(--text)]">{item.grams}g/ml</div>
-                            <div className="text-[11px] text-emerald-400">{(food.protein * r).toFixed(1)}g P</div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
