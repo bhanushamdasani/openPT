@@ -206,7 +206,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                       return (
                         <div
                           key={ex.id}
-                          className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 flex items-center justify-between gap-3 hover:border-emerald-500/30 transition-colors"
+                          className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 flex items-center justify-between gap-3 hover:border-[#C6FF00]/40 transition-colors"
                         >
                           <button
                             type="button"
@@ -269,8 +269,8 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           className="w-full p-4 flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
         >
           <span className="inline-flex items-center gap-2">
-            <BookMarked className="w-4 h-4 text-emerald-400" />
-            Weekly Muscle Volume &amp; Scientific References (ACSM, Willis, Robbins, Wewege, Schumann)
+            <BookMarked className="w-4 h-4 text-[var(--accent-text)]" />
+            Weekly Sets per Muscle &amp; Sources
           </span>
           {showScience ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>

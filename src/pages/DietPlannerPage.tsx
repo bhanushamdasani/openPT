@@ -153,12 +153,13 @@ export const DietPlannerPage: React.FC<Props> = ({
   const handleShareDayPlan = async () => {
     haptic('tap');
     const lines: string[] = [
-      `🍽️ *${activeDayPlan.dayName} Vegetarian Diet Plan*`,
-      `(${dayPlanTotals.kcal} kcal · ${dayPlanTotals.protein}g Protein)`,
+      `*openPT — ${activeDayPlan.dayName} Meal Plan*`,
+      `${dayPlanTotals.kcal} kcal · ${dayPlanTotals.protein}g Protein`,
       ''
     ];
     activeDayPlan.meals.forEach((meal) => {
-      lines.push(`*${meal.time} — ${meal.slot}: ${meal.title}*`);
+      const mealTime = dynSchedule.mealTimes[meal.slot] ?? meal.time;
+      lines.push(`*${mealTime} · ${meal.slot}: ${meal.title}*`);
       meal.items.forEach((item) => {
         const food = allFoods.find((f) => f.id === item.foodId);
         if (food) {
@@ -166,9 +167,7 @@ export const DietPlannerPage: React.FC<Props> = ({
           lines.push(`  • ${food.name}: ${item.grams}g/ml (${stateLabel})`);
         }
       });
-      lines.push(`  _Note: ${meal.prepNote}_`);
-      const shortDish = meal.title.split('+')[0].replace(/\(.*?\)/g, '').trim().replace(/\s+/g, '+');
-      lines.push(`  Recipe: https://www.google.com/search?q=${shortDish}+recipe`);
+      lines.push(`  Note: ${meal.prepNote}`);
       lines.push('');
     });
 
@@ -302,15 +301,15 @@ export const DietPlannerPage: React.FC<Props> = ({
                   haptic('tap');
                   setGroceryOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3 py-2.5 text-xs sm:text-sm"
+                className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3 text-xs"
                 title="Generate 3-day or 7-day shopping list"
               >
                 <ShoppingCart className="w-4 h-4 text-[var(--accent-text)]" /> Grocery
               </button>
               <button
                 onClick={handleShareDayPlan}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3.5 py-2.5 text-xs sm:text-sm"
-                title="Share meal list & quantities (WhatsApp / Copy)"
+                className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3.5 text-xs"
+                title="Share meal list & quantities"
               >
                 <Share2 className="w-4 h-4 text-[var(--accent-text)]" /> Share Plan
               </button>
@@ -319,7 +318,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                   onApplyFullDayPlan(today, activeDayPlan.meals);
                   showToast(`Logged all ${activeDayPlan.dayName} meals to Today!`);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold px-4 py-2.5 text-xs sm:text-sm"
+                className="h-10 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-4 text-xs sm:text-sm active:scale-95 transition-all"
               >
                 <Utensils className="w-4 h-4" /> Log Full Day
               </button>

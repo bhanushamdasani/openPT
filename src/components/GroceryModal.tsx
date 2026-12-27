@@ -92,7 +92,14 @@ const AISLE_ORDER: GroceryEntry['aisle'][] = [
 
 export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onClose, onCopied }) => {
   const [days, setDays] = useState<3 | 7>(7);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem('openpt_grocery_checked');
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
 
   const { grouped, totalCost, totalItems } = useMemo(() => {
     const slice =
@@ -145,7 +152,25 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
 
   const toggleItem = (id: string) => {
     haptic('tap');
-    setChecked((prev) => ({ ...prev, [id]: !prev[id] }));
+    setChecked((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        localStorage.setItem('openpt_grocery_checked', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const clearChecked = () => {
+    haptic('tap');
+    setChecked({});
+    try {
+      localStorage.removeItem('openpt_grocery_checked');
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const handleShare = async () => {
@@ -188,15 +213,26 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-base">Smart Grocery List</h3>
+              <h3 className="font-bold text-base">Grocery List</h3>
               <p className="text-xs text-[var(--text-muted)]">
                 Raw quantities · {checkedCount}/{totalItems} in cart · Est. ₹{totalCost}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]">
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {checkedCount > 0 && (
+              <button
+                type="button"
+                onClick={clearChecked}
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+              >
+                Clear
+              </button>
+            )}
+            <button onClick={onClose} className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* 3-Day vs 7-Day Segmented Control */}
@@ -275,9 +311,9 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
 
         <button
           onClick={handleShare}
-          className="w-full rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-2.5 text-sm inline-flex items-center justify-center gap-2"
+          className="h-11 w-full rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-sm inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
         >
-          <Share2 className="w-4 h-4" /> Share Remaining List on WhatsApp
+          <Share2 className="w-4 h-4" /> Share Remaining List
         </button>
       </div>
     </div>
