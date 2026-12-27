@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Exercise, MuscleGroup } from '../types';
 import { EXERCISES } from '../data/exercises';
 import { RESEARCH_SOURCES } from '../data/research';
@@ -38,6 +38,12 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [showScience, setShowScience] = useState(false);
   const [syncedToast, setSyncedToast] = useState(false);
   const [homeOverride, setHomeOverride] = useState(false);
+  const dayStripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const activeBtn = dayStripRef.current?.querySelector(`[data-day="${selectedDay}"]`);
+    activeBtn?.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+  }, [selectedDay]);
 
   const rawPlan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
   const plan = homeOverride ? switchDayToHome(rawPlan, state.profile) : rawPlan;
@@ -112,14 +118,19 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
       )}
 
       {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
-      <div className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible">
+      <div
+        ref={dayStripRef}
+        className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
+      >
         {state.workoutPlan.map((d) => {
           const active = selectedDay === d.dayIndex;
           const isToday = d.dayIndex === todayIdx;
           const hasHiit = d.blocks.some((b) => b.exercises.some((e) => e.exerciseId.startsWith('hiit-')));
+          const shortFocus = d.isRecoveryDay ? 'Recovery' : d.focus.split(',')[0].replace(' Endurance', '');
           return (
             <button
               key={d.dayIndex}
+              data-day={d.dayIndex}
               onClick={() => setSelectedDay(d.dayIndex)}
               className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${
                 active
@@ -137,7 +148,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                 </div>
               </div>
               <div className="text-[11px] truncate mt-0.5 text-[var(--text)]">
-                {d.isRecoveryDay ? 'Recovery' : d.focus.split(',')[0]}
+                {shortFocus}
               </div>
               <div className="text-[10px] font-mono mt-0.5">{d.estimatedDurationMin} min</div>
             </button>
@@ -150,12 +161,20 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
-                <Clock className="w-3 h-3" /> Gym {dynSchedule.gymStart}–{dynSchedule.gymEnd}
-              </span>
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                Pre-Workout Meal: {dynSchedule.mealTimes['Pre-Workout']}
-              </span>
+              {plan.isRecoveryDay ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                  Recovery Day · 9k+ NEAT Steps
+                </span>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                    <Clock className="w-3 h-3" /> Gym {dynSchedule.gymStart}–{dynSchedule.gymEnd}
+                  </span>
+                  <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                    Pre-Workout Meal: {dynSchedule.mealTimes['Pre-Workout']}
+                  </span>
+                </>
+              )}
             </div>
             <h2 className="text-lg font-bold">{plan.title}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">

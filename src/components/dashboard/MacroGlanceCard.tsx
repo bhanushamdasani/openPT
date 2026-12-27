@@ -42,7 +42,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
           }}
           className="min-h-[48px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
         >
-          → Analytics <ArrowRight className="w-3.5 h-3.5" />
+          Analytics <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -50,7 +50,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
         <div className="rounded-xl bg-[var(--surface-elevated)] p-3.5 space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--text-muted)]">Protein</span>
-            <span className="font-mono font-bold text-[#C6FF00] tabular-nums">{proteinPct}%</span>
+            <span className="font-mono font-bold text-[var(--accent-text)] tabular-nums">{proteinPct}%</span>
           </div>
           <div className="text-base font-mono font-bold tabular-nums">
             {Math.round(proteinLogged)}g <span className="text-xs text-[var(--text-muted)]">/ {proteinTarget}g</span>
@@ -79,7 +79,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
       <div className="flex items-center justify-between gap-2 pt-1">
         <div className="flex items-center gap-2 text-xs tabular-nums">
           <Droplets className="w-4 h-4 text-[#00F0FF]" />
-          <span className="font-mono font-bold">{waterLiters.toFixed(2)}L</span>
+          <span className="font-mono font-bold">{waterLiters.toFixed(1)}L</span>
           <span className="text-[var(--text-muted)]">/ {waterTarget}L</span>
         </div>
         <div className="flex gap-2">

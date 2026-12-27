@@ -600,7 +600,7 @@ export function App() {
       </main>
 
       {/* Mobile 5 Core Tabs */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex justify-around pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] px-1">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] flex justify-around pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] px-1">
         {CORE_TABS.map((t) => {
           const Icon = t.icon;
           const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
@@ -609,7 +609,7 @@ export function App() {
               key={t.id}
               onClick={() => navigate(t.id)}
               className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold ${
-                active ? 'text-[#C8F135]' : 'text-[var(--text-muted)]'
+                active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
               }`}
             >
               <Icon className="w-5 h-5" />

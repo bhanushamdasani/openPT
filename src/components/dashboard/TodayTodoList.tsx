@@ -82,18 +82,18 @@ export const TodayTodoList: React.FC<Props> = ({
                 }}
                 className="flex-1 min-w-0 text-left py-1 active:scale-[0.99] transition-all"
               >
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#00F0FF] tabular-nums shrink-0">
+                <div className="flex items-start gap-2">
+                  <span className="font-mono text-xs font-semibold text-[#00F0FF] tabular-nums shrink-0 mt-0.5">
                     {task.time}
                   </span>
-                  <span className="text-sm font-medium truncate">{task.title}</span>
+                  <span className="text-sm font-medium leading-snug line-clamp-2">{task.title}</span>
                   {isNext && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C6FF00] text-black shrink-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C6FF00] text-black shrink-0 mt-0.5">
                       Now
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-[var(--text-muted)] truncate">{task.subtitle}</div>
+                <div className="text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">{task.subtitle}</div>
               </button>
 
               <button

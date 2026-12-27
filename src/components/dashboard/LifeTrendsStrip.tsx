@@ -35,7 +35,7 @@ export const LifeTrendsStrip: React.FC<Props> = ({
           }}
           className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] active:scale-95 transition-all"
         >
-          → Analytics <ArrowRight className="w-3.5 h-3.5" />
+          Analytics <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 

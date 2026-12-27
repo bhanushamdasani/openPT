@@ -23,10 +23,10 @@ export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) 
 
   const actionLabel =
     task.kind === 'meal'
-      ? `✓ Quick Log ${task.mealSlot ?? 'Meal'}`
+      ? `Quick Log ${task.mealSlot ?? 'Meal'}`
       : task.kind === 'workout'
       ? 'Start Workout'
-      : '✓ Complete Now';
+      : 'Complete Now';
 
   return (
     <div className="rounded-2xl bg-[var(--surface)] border border-[#C6FF00]/40 p-5 space-y-4">

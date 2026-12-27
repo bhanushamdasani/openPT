@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, FoodItem, LoggedFoodEntry, MealSlot } from '../types';
 import { INDIAN_VEG_FOODS } from '../data/foods';
 import { WEEKLY_DIET_PLAN, PlannedMeal } from '../data/weeklyDietPlan';
@@ -55,6 +55,13 @@ export const DietPlannerPage: React.FC<Props> = ({
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [toast, setToast] = useState<string | null>(null);
   const [groceryOpen, setGroceryOpen] = useState(false);
+  const dayStripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (tab !== 'weekly') return;
+    const activeBtn = dayStripRef.current?.querySelector(`[data-day="${selectedDay}"]`);
+    activeBtn?.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+  }, [selectedDay, tab]);
 
   const targets = calculateNutritionTargets(state.profile);
   const dynSchedule = generateDynamicScheduleForWakeTime(
@@ -235,12 +242,16 @@ export const DietPlannerPage: React.FC<Props> = ({
       {/* TAB 1: ZERO-REPEAT 7-DAY INDIAN VEGETARIAN MENU */}
       {tab === 'weekly' && (
         <div className="space-y-4">
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible">
+          <div
+            ref={dayStripRef}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
+          >
             {WEEKLY_DIET_PLAN.map((d) => {
               const active = selectedDay === d.dayIndex;
               return (
                 <button
                   key={d.dayIndex}
+                  data-day={d.dayIndex}
                   onClick={() => setSelectedDay(d.dayIndex)}
                   className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${active
                     ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'

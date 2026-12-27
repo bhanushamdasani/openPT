@@ -53,7 +53,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Sleep & Recovery Engine</h1>
         <p className="text-sm text-[var(--text-muted)]">
-          Built for your 3:00 AM biphasic routine. Tracks total 24-hour sleep, estimated sleep debt, caffeine cutoff, and joint readiness.
+          Wake-synced recovery engine ({state.profile.wakeTime} anchor). Tracks total 24-hour sleep, estimated sleep debt, caffeine cutoff, and joint readiness.
         </p>
       </div>
 
@@ -99,7 +99,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <label className="text-xs font-medium text-[var(--text-muted)]">
-            Nocturnal Sleep (hrs, e.g. 10 PM–3 AM)
+            Primary Sleep (hrs)
             <input
               type="number"
               step="0.25"
@@ -111,7 +111,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
             />
           </label>
           <label className="text-xs font-medium text-[var(--text-muted)]">
-            Morning Second Sleep (hrs, 6:00–7:30 AM)
+            Second Sleep Block (hrs, optional)
             <input
               type="number"
               step="0.25"
