@@ -73,7 +73,7 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
     evidenceGrade: 'Strong (A)',
     lastVerified: '2026-12-08',
     summary: 'Establishes evidence-based progression for beginners: 2–3+ sessions/week, 8–12 reps, progressive load increases of 2–10% when target reps are achieved with good form.',
-    practicalInterpretation: 'Drives AetherFit OS double-progression engine: hit top of rep range across all sets at ≥1 RIR with low joint pain before adding +2.5–5 kg.',
+    practicalInterpretation: 'Drives openPT double-progression engine: hit top of rep range across all sets at ≥1 RIR with low joint pain before adding +2.5–5 kg.',
     limitations: 'Optimal volume and frequency vary with recovery, sleep, and energy deficit.'
   },
   {
@@ -253,7 +253,7 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
     evidenceGrade: 'Strong (A)',
     lastVerified: '2026-12-08',
     summary: 'Primary analytical database of 528 Indian foods across 6 regions, detailing raw/dry macronutrients, fibre, amino acids, and micronutrients.',
-    practicalInterpretation: 'All Indian pulses, grains, dairy, and vegetables in AetherFit OS clearly distinguish raw/dry vs. cooked weights using IFCT/USDA standards.',
+    practicalInterpretation: 'All Indian pulses, grains, dairy, and vegetables in openPT clearly distinguish raw/dry vs. cooked weights using IFCT/USDA standards.',
     limitations: 'Home-cooked recipes vary with added oil/ghee and water absorption; weigh dry grains/soy chunks whenever possible.'
   },
   {
@@ -283,7 +283,7 @@ export const RESEARCH_SOURCES: ResearchSource[] = [
     evidenceGrade: 'Moderate (B)',
     lastVerified: '2026-12-08',
     summary: 'Crossover RCT showing 5.5h sleep vs 8.5h sleep during a calorie deficit reduced fat loss by 55% and increased lean mass loss by 60%, while elevating hunger.',
-    practicalInterpretation: 'Sleep is non-negotiable for fat loss quality. When sleep drops <5.5h, AetherFit OS flags recovery and scales back workout volume.',
+    practicalInterpretation: 'Sleep is non-negotiable for fat loss quality. When sleep drops <5.5h, openPT flags recovery and scales back workout volume.',
     limitations: 'Small controlled inpatient sample (n=10) without structured resistance training.'
   },
   {

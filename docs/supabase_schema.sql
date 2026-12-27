@@ -1,5 +1,5 @@
 -- Supabase PostgreSQL Schema with Row Level Security (RLS)
--- Optional cloud sync schema for AetherFit OS
+-- Optional cloud sync schema for openPT
 
 create extension if not exists "uuid-ossp";
 

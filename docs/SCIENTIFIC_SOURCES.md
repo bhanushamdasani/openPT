@@ -1,6 +1,6 @@
 # Scientific Sources & Evidence Registry
 
-All scientific recommendations in **AetherFit OS** are grounded in peer-reviewed research, position stands, and clinical guidelines. No citations, DOIs, or conclusions are fabricated. Every source is categorized by topic, evidence strength, and last-verified date (`2026-12-08`).
+All scientific recommendations in **openPT** are grounded in peer-reviewed research, position stands, and clinical guidelines. No citations, DOIs, or conclusions are fabricated. Every source is categorized by topic, evidence strength, and last-verified date (`2026-12-08`).
 
 ## Evidence Rating Scale
 - **Strong (Grade A):** Systematic reviews, meta-analyses of RCTs, or major medical/sports science consensus position stands (ACSM, ISSN, WHO, AASM/SRS).

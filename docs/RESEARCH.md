@@ -1,6 +1,6 @@
 # Comprehensive Scientific Research Synthesis
 
-This document synthesizes the peer-reviewed evidence across all six pillars of **AetherFit OS** and translates it into practical rules for a 23-year-old male (183 cm, ~110 kg, 1–2 months gym experience, lacto-vegetarian, intermittent elbow/knee discomfort, 3:00 AM wake-up).
+This document synthesizes the peer-reviewed evidence across all six pillars of **openPT** and translates it into practical rules for a 23-year-old male (183 cm, ~110 kg, 1–2 months gym experience, lacto-vegetarian, intermittent elbow/knee discomfort, 3:00 AM wake-up).
 
 ---
 

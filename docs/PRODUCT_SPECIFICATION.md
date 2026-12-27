@@ -1,7 +1,7 @@
 # Product Specification & Implementation Plan
 
 ## Product Vision
-**AetherFit OS** is a local-first, offline-capable Personal Fitness, Fat Loss, Nutrition, Study & Recovery Operating System built as an installable Progressive Web App (PWA).
+**openPT** is a local-first, offline-capable Personal Fitness, Fat Loss, Nutrition, Study & Recovery Operating System built as an installable Progressive Web App (PWA).
 
 ## Pages & Navigation
 1. **Dashboard**: Apple Fitness-inspired 4-ring daily tracker (Training, Movement, Nutrition, Sleep & Recovery), time-aware greeting, readiness banner, adaptive day recommendation, next scheduled activity, quick weight/steps/water actions.
