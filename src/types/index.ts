@@ -38,6 +38,8 @@ export type EquipmentType =
   | 'Seated Leg Curl'
   | 'Cable Machine'
   | 'Dumbbells'
+  | 'Barbell'
+  | 'Kettlebell'
   | 'Bench'
   | 'Shoulder Press Machine'
   | 'Treadmill'

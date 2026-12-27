@@ -1,6 +1,7 @@
 import { Exercise } from '../types';
+import { EXTRA_EXERCISES } from './extraExercises';
 
-export const EXERCISES: Exercise[] = [
+const CORE_EXERCISES: Exercise[] = [
   {
     id: 'chest-press-machine',
     name: 'Seated Chest Press Machine',
@@ -1146,3 +1147,5 @@ export const EXERCISES: Exercise[] = [
     gifUrl: '/media/0130-u27Kcdz.gif'
   }
 ];
+
+export const EXERCISES: Exercise[] = [...CORE_EXERCISES, ...EXTRA_EXERCISES];
