@@ -30,6 +30,7 @@
     <meta name="description" content="openPT is a free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://openpt-fitness.vercel.app/" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     <meta property="og:site_name" content="openPT" />
     <meta property="og:url" content="https://openpt-fitness.vercel.app/" />
     <meta property="og:title" content="openPT — Open-Source Workout &amp; Diet Tracker PWA" />
@@ -43,18 +44,53 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "openPT",
-        "applicationCategory": "HealthApplication",
-        "operatingSystem": "Any",
-        "isAccessibleForFree": true,
-        "url": "https://openpt-fitness.vercel.app/",
-        "description": "Free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "openPT",
+            "alternateName": "openPT Fitness PWA",
+            "applicationCategory": "HealthApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true,
+            "url": "https://openpt-fitness.vercel.app/",
+            "sameAs": "https://github.com/bhanushamdasani/openPT",
+            "description": "Free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery.",
+            "featureList": [
+              "Wake-synced daily training and nutrition schedule",
+              "Gym, Home, and Mix workout plans with form GIFs and muscle diagrams",
+              "Live workout logger with rest timer, HIIT timer, and PR tracking",
+              "7-day Indian vegetarian diet planner and 3/7-day grocery list",
+              "24-hour sleep readiness and 7-day moving average weight tracking",
+              "100% local-first IndexedDB storage with offline PWA support"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is openPT?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "openPT is a free, open-source, offline-first Progressive Web App (PWA) for personal training, workout logging, Indian vegetarian meal planning, grocery lists, and sleep and weight tracking."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does openPT work offline and store data privately?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. openPT stores all workouts, nutrition logs, and body metrics locally on your device using IndexedDB, works offline via a Service Worker, and supports JSON backup export and import."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>
@@ -62,8 +98,15 @@
     <div id="root"></div>
     <noscript>
       <main>
-        <h1>openPT — Open-Source Workout &amp; Diet Tracker</h1>
-        <p>Free, offline-first personal training, workout logger, Indian vegetarian diet planner, grocery list, and sleep recovery PWA.</p>
+        <h1>openPT — Open-Source Workout &amp; Diet Tracker PWA</h1>
+        <p>Free, offline-first personal training, workout logger, Indian vegetarian diet planner, grocery list, and sleep recovery app. All data is stored locally on your device in IndexedDB.</p>
+        <h2>Key Features</h2>
+        <ul>
+          <li>Wake-synced daily schedule for meals, hydration, and training</li>
+          <li>Gym, Home, and Mix workout plans with exercise GIFs and muscle maps</li>
+          <li>7-day Indian vegetarian diet plan, macro targets, and 3/7-day grocery checklist</li>
+          <li>24-hour sleep readiness and 7-day moving average weight trend</li>
+        </ul>
       </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

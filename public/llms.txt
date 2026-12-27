@@ -1,0 +1,19 @@
+# openPT
+
+> Free, offline-first personal training, workout logging, and Indian vegetarian nutrition Progressive Web App (PWA).
+
+- Live App: https://openpt-fitness.vercel.app/
+- Source Code: https://github.com/bhanushamdasani/openPT
+- License: MIT (exercise GIFs from hasaneyldrm/exercises-dataset)
+
+## Core Capabilities
+
+- **Daily Plan (`Today`)**: Wake-synced schedule for meals, hydration, workout, and bedtime with a 4:00 AM logical day reset.
+- **Workout Planner & Live Logger**: Gym, Home, and Mix routines with 44+ exercise demonstration GIFs, muscle anatomy diagrams, tempo & RIR targets, timestamp-accurate workout timer, rest timer, HIIT interval timer, and automatic PR detection.
+- **Diet & Grocery List**: 7-day Indian vegetarian meal plans, proportional Mifflin-St Jeor calorie and protein targets, 3/7-day categorized grocery checklist, and a 12-hour AM/PM kitchen-ready WhatsApp share format.
+- **Sleep & Progress**: 24-hour sleep & readiness check-ins, 7-day moving average weight chart, body measurements, and JSON backup/restore.
+- **Privacy & Offline Support**: 100% local-first IndexedDB storage with automatic dark/light system theme sync and zero external tracking.
+
+## Tech Stack
+
+React 18, TypeScript, Vite, Tailwind CSS, Recharts, IndexedDB (`idb`), Workbox (`vite-plugin-pwa`), Vitest.

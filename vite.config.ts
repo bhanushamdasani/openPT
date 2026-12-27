@@ -82,7 +82,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml)$/],
+        navigateFallbackDenylist: [/^\/(robots\.txt|sitemap\.xml|llms\.txt)$/],
         runtimeCaching: [
           {
             urlPattern: /\/media\/.*\.gif$/i,
