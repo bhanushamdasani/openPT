@@ -534,13 +534,27 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <img
                       src={def.gifUrl}
                       alt={ex.exerciseName}
-                      className="w-12 h-12 rounded-lg object-cover bg-white shrink-0"
+                      className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
                     />
                   )}
                   <div>
-                    <h3 className="font-bold text-sm sm:text-base group-hover:text-emerald-400 transition-colors">{ex.exerciseName}</h3>
-                    <div className="text-xs text-[var(--text-muted)]">
-                      {ex.primaryMuscle} {def ? `· ${def.repRange[0]}–${def.repRange[1]} reps` : ''}
+                    <h3 className="font-bold text-sm sm:text-base group-hover:text-[var(--accent-text)] transition-colors">{ex.exerciseName}</h3>
+                    <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span>{ex.primaryMuscle}</span>
+                      {def && (
+                        <>
+                          <span>·</span>
+                          <span className="font-mono tabular-nums">
+                            {def.repRange[0] === def.repRange[1] ? `${def.repRange[0]}s hold` : `${def.repRange[0]}–${def.repRange[1]} reps`}
+                          </span>
+                          <span>·</span>
+                          <span className="font-mono">Tempo {def.tempo}</span>
+                          <span>·</span>
+                          <span className="font-mono">RIR {def.targetRIR}</span>
+                          <span>·</span>
+                          <span className="font-mono">{def.restSeconds}s rest</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </button>

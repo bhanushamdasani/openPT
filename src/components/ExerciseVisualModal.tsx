@@ -26,13 +26,17 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
               <img
                 src={exercise.gifUrl}
                 alt={exercise.name}
-                className="w-12 h-12 rounded-xl object-cover bg-white shrink-0"
+                className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
               />
             )}
             <div>
               <h2 className="text-lg font-bold leading-snug">{exercise.name}</h2>
               <p className="text-xs text-[var(--text-muted)]">
-                {exercise.equipment} · {exercise.defaultSets} × {exercise.repRange[0]}–{exercise.repRange[1]} · Tempo {exercise.tempo}
+                {exercise.equipment} · {exercise.defaultSets} ×{' '}
+                {exercise.repRange[0] === exercise.repRange[1]
+                  ? `${exercise.repRange[0]}s`
+                  : `${exercise.repRange[0]}–${exercise.repRange[1]}`}{' '}
+                · Tempo {exercise.tempo} · RIR {exercise.targetRIR} · {exercise.restSeconds}s rest
               </p>
             </div>
           </div>
@@ -48,14 +52,15 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
         {/* Real GitHub GIF + Muscle Map */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {exercise.gifUrl && (
-            <div className="rounded-xl bg-white p-3 flex flex-col items-center justify-center">
+            <div className="rounded-xl bg-[#F4F5F7] dark:bg-white/95 p-3 flex flex-col items-center justify-center">
               <img
                 src={exercise.gifUrl}
                 alt={exercise.name}
                 className="max-h-48 object-contain rounded-lg"
               />
-              <span className="text-[10px] text-slate-500 mt-1.5">
-                © Gym visual (exercises-dataset)
+              <span className="text-[10px] text-slate-600 mt-1.5 font-medium">
+                Form demonstration · {exercise.primaryMuscle}
+                {exercise.secondaryMuscles.length > 0 ? ` + ${exercise.secondaryMuscles.join(', ')}` : ''}
               </span>
             </div>
           )}

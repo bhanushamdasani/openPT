@@ -219,17 +219,21 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                             src={ex.gifUrl}
                             alt={ex.name}
                             loading="lazy"
-                            className="w-14 h-14 rounded-lg object-cover bg-white shrink-0"
+                            className="w-14 h-14 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
                           />
                         )}
                         <div className="min-w-0">
                           <div className="font-semibold text-sm truncate">{ex.name}</div>
-                          <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-2 mt-0.5">
-                            <span className="text-emerald-400 font-medium">{ex.primaryMuscle}</span>
+                          <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                            <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
                             <span>·</span>
                             <span className="font-mono tabular-nums text-[var(--text)]">
                               {item.sets} × {item.repRange[0] === item.repRange[1] ? `${item.repRange[0]}s` : `${item.repRange[0]}–${item.repRange[1]}`}
                             </span>
+                            <span>·</span>
+                            <span className="font-mono text-[11px]">Tempo {ex.tempo}</span>
+                            <span>·</span>
+                            <span className="font-mono text-[11px]">RIR {ex.targetRIR}</span>
                             {ex.kneeFriendly && ex.elbowFriendly && (
                               <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400/80">
                                 <ShieldCheck className="w-3 h-3" /> Safe
