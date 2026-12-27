@@ -26,18 +26,46 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <title>openPT — Personal Training &amp; Nutrition</title>
-    <meta name="description" content="Adaptive fitness, home &amp; gym workouts, Indian nutrition tracking, and circadian wake-time scheduling." />
-    <meta property="og:title" content="openPT — Personal Training &amp; Nutrition" />
-    <meta property="og:description" content="Adaptive fitness, home &amp; gym workouts, Indian nutrition tracking, and circadian wake-time scheduling." />
+    <title>openPT — Open-Source Workout &amp; Diet Tracker PWA</title>
+    <meta name="description" content="openPT is a free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://openpt-fitness.vercel.app/" />
+    <meta property="og:site_name" content="openPT" />
+    <meta property="og:url" content="https://openpt-fitness.vercel.app/" />
+    <meta property="og:title" content="openPT — Open-Source Workout &amp; Diet Tracker PWA" />
+    <meta property="og:description" content="Free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/openpt-512.png" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="openPT — Personal Training &amp; Nutrition" />
+    <meta name="twitter:title" content="openPT — Open-Source Workout &amp; Diet Tracker PWA" />
+    <meta name="twitter:description" content="Free, offline-first personal training and Indian vegetarian nutrition PWA." />
     <meta name="twitter:image" content="/openpt-512.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "openPT",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "url": "https://openpt-fitness.vercel.app/",
+        "description": "Free, offline-first personal training and Indian vegetarian nutrition PWA with workout logging, macro tracking, grocery lists, and sleep recovery.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body class="bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-[#C6FF00]/25 selection:text-[#C6FF00]">
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>openPT — Open-Source Workout &amp; Diet Tracker</h1>
+        <p>Free, offline-first personal training, workout logger, Indian vegetarian diet planner, grocery list, and sleep recovery PWA.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
