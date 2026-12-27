@@ -94,72 +94,37 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   });
 
   return (
-    <div className="space-y-5">
-      {/* Clean Header */}
+    <div className="space-y-4 sm:space-y-5">
+      {/* Header + Segmented View Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Workouts</h1>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             {viewTab === 'plan'
               ? 'Tap any exercise for form & muscles, then start your lift.'
-              : 'Browse exercises by muscle group and tap any card for form & cues.'}
+              : 'Browse exercises by muscle group and tap for form & cues.'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex rounded-full bg-[var(--surface)] border border-[var(--border)] p-1">
-            <button
-              type="button"
-              onClick={() => setViewTab('plan')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                viewTab === 'plan' ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)]'
-              }`}
-            >
-              <Dumbbell className="w-3.5 h-3.5" /> My Plan
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab('library')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                viewTab === 'library' ? 'bg-[#C6FF00] text-black' : 'text-[var(--text-muted)]'
-              }`}
-            >
-              <Library className="w-3.5 h-3.5" /> Library ({EXERCISES.length})
-            </button>
-          </div>
-          {viewTab === 'plan' && (
-            <>
-              {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
-                <button
-                  type="button"
-                  onClick={() => setHomeOverride((v) => !v)}
-                  className={`h-10 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold active:scale-95 transition-all ${
-                    homeOverride
-                      ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]'
-                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
-                  }`}
-                >
-                  {homeOverride ? 'Home Mode' : 'Switch to Home'}
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  onResetToSciencePlan();
-                  setSyncedToast(true);
-                  setTimeout(() => setSyncedToast(false), 2000);
-                }}
-                className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-muted)]"
-                title="Reset to default plan"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced' : 'Sync Plan'}
-              </button>
-              <button
-                onClick={() => onStartWorkout(selectedDay)}
-                className="h-10 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-4 text-xs sm:text-sm transition-all active:scale-95"
-              >
-                <Play className="w-4 h-4 fill-current" /> Start Lift
-              </button>
-            </>
-          )}
+
+        <div className="inline-flex rounded-full bg-[var(--surface)] border border-[var(--border)] p-1 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewTab('plan')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+              viewTab === 'plan' ? 'bg-[#C6FF00] text-black font-bold' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            <Dumbbell className="w-3.5 h-3.5" /> My Plan
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewTab('library')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+              viewTab === 'library' ? 'bg-[#C6FF00] text-black font-bold' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            }`}
+          >
+            <Library className="w-3.5 h-3.5" /> Library ({EXERCISES.length})
+          </button>
         </div>
       </div>
 
@@ -176,7 +141,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
             />
           </div>
 
-          <div className="flex overflow-x-auto gap-1.5 pb-1 -mx-1 px-1">
+          <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 -mx-1 px-1">
             {MUSCLE_FILTERS.map((m) => {
               const count = EXERCISES.filter((ex) => matchesMuscleFilter(ex, m)).length;
               const active = muscleFilter === m;
@@ -185,32 +150,33 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                   type="button"
                   key={m}
                   onClick={() => setMuscleFilter(m)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                  className={`shrink-0 h-8 px-3 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 ${
                     active
-                      ? 'bg-[#C6FF00] text-black border-[#C6FF00]'
-                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                      ? 'bg-[#C6FF00] text-black border-[#C6FF00] font-semibold'
+                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] font-medium'
                   }`}
                 >
-                  {m} <span className="opacity-70 font-mono">({count})</span>
+                  <span>{m}</span>
+                  <span className="opacity-65 font-mono text-[11px]">{count}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {filteredExercises.map((ex) => (
               <button
                 type="button"
                 key={ex.id}
                 onClick={() => setVisualEx(ex)}
-                className="card-elevated p-3.5 flex items-center gap-3.5 text-left hover:border-[#C6FF00]/50 transition-colors active:scale-[0.99]"
+                className="card-elevated p-3.5 flex items-center gap-3.5 text-left hover:border-[#C6FF00]/45 transition-colors active:scale-[0.99]"
               >
                 {ex.gifUrl && (
                   <img
                     src={ex.gifUrl}
                     alt={ex.name}
                     loading="lazy"
-                    className="w-14 h-14 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
+                    className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
                   />
                 )}
                 <div className="min-w-0 flex-1">
@@ -238,11 +204,44 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
       {viewTab === 'plan' && (
         <>
+          {/* Plan Actions Toolbar */}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
+              <button
+                type="button"
+                onClick={() => setHomeOverride((v) => !v)}
+                className={`h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold active:scale-95 transition-all ${
+                  homeOverride
+                    ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]'
+                    : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+                }`}
+              >
+                {homeOverride ? 'Home Mode' : 'Switch to Home'}
+              </button>
+            )}
+            <button
+              onClick={() => {
+                onResetToSciencePlan();
+                setSyncedToast(true);
+                setTimeout(() => setSyncedToast(false), 2000);
+              }}
+              className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-muted)]"
+              title="Reset to default plan"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced' : 'Sync Plan'}
+            </button>
+            <button
+              onClick={() => onStartWorkout(selectedDay)}
+              className="h-9 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-4 text-xs sm:text-sm transition-all active:scale-95"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" /> Start Lift
+            </button>
+          </div>
 
       {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
       <div
         ref={dayStripRef}
-        className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
+        className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-0.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
       >
         {state.workoutPlan.map((d) => {
           const active = selectedDay === d.dayIndex;

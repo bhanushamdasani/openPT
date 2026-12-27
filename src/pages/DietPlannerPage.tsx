@@ -264,7 +264,7 @@ export const DietPlannerPage: React.FC<Props> = ({
         <div className="space-y-4">
           <div
             ref={dayStripRef}
-            className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
+            className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-0.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
           >
             {WEEKLY_DIET_PLAN.map((d) => {
               const active = selectedDay === d.dayIndex;

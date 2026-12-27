@@ -204,7 +204,7 @@ export const DashboardPage: React.FC<Props> = ({
       <DashboardHeader
         name={state.profile.name}
         greeting={greeting}
-        dateLabel={now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
+        dateLabel={now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
         streakDays={streakDays}
         onOpenSleep={() => onNavigate('sleep-recovery')}
         onOpenProfile={() => onNavigate('profile-settings')}

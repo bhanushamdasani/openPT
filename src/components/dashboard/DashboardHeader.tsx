@@ -22,10 +22,10 @@ export const DashboardHeader: React.FC<Props> = ({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--accent-text)]">
+        <p className="text-xs font-medium text-[var(--text-muted)]">
           {dateLabel}
         </p>
-        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight truncate mt-0.5">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] truncate mt-0.5">
           {greeting}, {name}
         </h1>
       </div>
