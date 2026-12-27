@@ -18,13 +18,18 @@ export default defineConfig({
         'openPT-coach.svg'
       ],
       manifest: {
+        id: '/',
         name: 'openPT — Personal Training & Nutrition',
         short_name: 'openPT',
         description: 'Minimalist personal gym tracker, Indian vegetarian diet planner, sleep & weight PWA.',
+        lang: 'en',
+        dir: 'ltr',
+        categories: ['fitness', 'health', 'lifestyle'],
         theme_color: '#040407',
         background_color: '#040407',
         display: 'standalone',
         orientation: 'portrait-primary',
+        scope: '/',
         start_url: '/',
         icons: [
           {
@@ -75,6 +80,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: '/index.html',
         runtimeCaching: [
           {
             urlPattern: /\/media\/.*\.gif$/i,

@@ -112,19 +112,23 @@ export function App() {
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
     const onBeforeInstall = (e: Event) => {
+      if (window.matchMedia?.('(display-mode: standalone)').matches) return;
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
+    const onAppInstalled = () => setInstallPrompt(null);
 
     window.addEventListener('popstate', onPopState);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
     return () => {
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
     };
   }, []);
 
