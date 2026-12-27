@@ -17,7 +17,8 @@ import {
   Clock,
   Search,
   Dumbbell,
-  Library
+  Library,
+  MoreHorizontal
 } from 'lucide-react';
 
 type MuscleFilter = 'All' | 'Chest' | 'Back' | 'Shoulders' | 'Biceps' | 'Triceps' | 'Legs' | 'Core' | 'Cardio';
@@ -55,6 +56,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [muscleFilter, setMuscleFilter] = useState<MuscleFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedBlocks, setCollapsedBlocks] = useState<Record<string, boolean>>({});
+  const [planMenuOpen, setPlanMenuOpen] = useState(false);
   const dayStripRef = useRef<HTMLDivElement>(null);
 
   const filteredExercises = useMemo(() => {
@@ -101,8 +103,8 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           <h1 className="text-2xl font-bold tracking-tight">Workouts</h1>
           <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
             {viewTab === 'plan'
-              ? 'Tap any exercise for form & muscles, then start your lift.'
-              : 'Browse exercises by muscle group and tap for form & cues.'}
+              ? 'Pick a day, review exercises, and start your lift.'
+              : 'Browse exercises by muscle group and tap for form.'}
           </p>
         </div>
 
@@ -181,13 +183,14 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-sm truncate">{ex.name}</div>
-                  <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                  <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
                     <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
                     <span>·</span>
-                    <span>{ex.equipment}</span>
-                  </div>
-                  <div className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5 tabular-nums">
-                    {ex.defaultSets} × {ex.repRange[0] === ex.repRange[1] ? `${ex.repRange[0]}s` : `${ex.repRange[0]}–${ex.repRange[1]}`} · Tempo {ex.tempo} · RIR {ex.targetRIR}
+                    <span className="font-mono tabular-nums text-[var(--text)]">
+                      {ex.defaultSets} × {ex.repRange[0] === ex.repRange[1] ? `${ex.repRange[0]}s` : `${ex.repRange[0]}–${ex.repRange[1]}`}
+                    </span>
+                    <span>·</span>
+                    <span className="truncate">{ex.equipment}</span>
                   </div>
                 </div>
               </button>
@@ -204,108 +207,135 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
       {viewTab === 'plan' && (
         <>
-          {/* Plan Actions Toolbar */}
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
-              <button
-                type="button"
-                onClick={() => setHomeOverride((v) => !v)}
-                className={`h-9 inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold active:scale-95 transition-all ${
-                  homeOverride
-                    ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]'
-                    : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
-                }`}
-              >
-                {homeOverride ? 'Home Mode' : 'Switch to Home'}
-              </button>
-            )}
-            <button
-              onClick={() => {
-                onResetToSciencePlan();
-                setSyncedToast(true);
-                setTimeout(() => setSyncedToast(false), 2000);
-              }}
-              className="h-9 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text-muted)]"
-              title="Reset to default plan"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced' : 'Sync Plan'}
-            </button>
-            <button
-              onClick={() => onStartWorkout(selectedDay)}
-              className="h-9 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-4 text-xs sm:text-sm transition-all active:scale-95"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" /> Start Lift
-            </button>
+          {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
+          <div
+            ref={dayStripRef}
+            className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-0.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
+          >
+            {state.workoutPlan.map((d) => {
+              const active = selectedDay === d.dayIndex;
+              const isToday = d.dayIndex === todayIdx;
+              const hasHiit = d.blocks.some((b) => b.exercises.some((e) => e.exerciseId.startsWith('hiit-')));
+              const shortFocus = d.isRecoveryDay ? 'Recovery' : d.focus.split(',')[0].replace(' Endurance', '');
+              return (
+                <button
+                  key={d.dayIndex}
+                  data-day={d.dayIndex}
+                  onClick={() => {
+                    setSelectedDay(d.dayIndex);
+                    setPlanMenuOpen(false);
+                  }}
+                  className={`snap-start shrink-0 min-w-[104px] md:min-w-0 text-left rounded-xl px-3 py-2 border transition-colors ${
+                    active
+                      ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--text)]'
+                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold gap-1">
+                    <span>{d.dayName.slice(0, 3)}</span>
+                    <div className="flex items-center gap-1">
+                      {isToday && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C6FF00]" title="Today" />
+                      )}
+                      {hasHiit && <Flame className="w-3 h-3 text-amber-400" />}
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-medium truncate mt-0.5 text-[var(--text)]">
+                    {shortFocus}
+                  </div>
+                  <div className="text-[10px] font-mono mt-0.5 opacity-75">{d.estimatedDurationMin}m</div>
+                </button>
+              );
+            })}
           </div>
 
-      {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
-      <div
-        ref={dayStripRef}
-        className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-2 pb-0.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible"
-      >
-        {state.workoutPlan.map((d) => {
-          const active = selectedDay === d.dayIndex;
-          const isToday = d.dayIndex === todayIdx;
-          const hasHiit = d.blocks.some((b) => b.exercises.some((e) => e.exerciseId.startsWith('hiit-')));
-          const shortFocus = d.isRecoveryDay ? 'Recovery' : d.focus.split(',')[0].replace(' Endurance', '');
-          return (
-            <button
-              key={d.dayIndex}
-              data-day={d.dayIndex}
-              onClick={() => setSelectedDay(d.dayIndex)}
-              className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${
-                active
-                  ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--text)]'
-                  : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs font-bold gap-1">
-                <span>{d.dayName.slice(0, 3)}</span>
-                <div className="flex items-center gap-1">
-                  {isToday && (
-                    <span className="text-[9px] font-bold text-[var(--accent-text)] uppercase">Today</span>
+          {/* Selected Day Card */}
+          <div className="card p-4 sm:p-5 space-y-4">
+            <div className="space-y-3 pb-3.5 border-b border-[var(--border)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    {plan.isRecoveryDay ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                        Recovery · 9k+ Steps
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                        <Clock className="w-3 h-3" /> {dynSchedule.gymStart}–{dynSchedule.gymEnd} · {plan.estimatedDurationMin}m
+                      </span>
+                    )}
+                    {homeOverride && (
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-muted)]">
+                        Home Mode
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-lg sm:text-xl font-bold tracking-tight">{plan.title}</h2>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2">
+                    {plan.warmUp}
+                  </p>
+                </div>
+
+                {/* Secondary Actions Menu */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPlanMenuOpen((v) => !v)}
+                    aria-label="Plan options"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                  >
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
+
+                  {planMenuOpen && (
+                    <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] shadow-xl py-1 z-20 text-xs">
+                      {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHomeOverride((v) => !v);
+                            setPlanMenuOpen(false);
+                          }}
+                          className="w-full px-3 py-2 text-left hover:bg-[var(--surface)] text-[var(--text)] transition-colors"
+                        >
+                          {homeOverride ? 'Switch to Gym Plan' : 'Switch to Home Mode'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onResetToSciencePlan();
+                          setSyncedToast(true);
+                          setTimeout(() => setSyncedToast(false), 2000);
+                          setPlanMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>{syncedToast ? 'Plan Synced' : 'Reset to Default Plan'}</span>
+                      </button>
+                    </div>
                   )}
-                  {hasHiit && <Flame className="w-3.5 h-3.5 text-amber-400" />}
                 </div>
               </div>
-              <div className="text-[11px] truncate mt-0.5 text-[var(--text)]">
-                {shortFocus}
-              </div>
-              <div className="text-[10px] font-mono mt-0.5">{d.estimatedDurationMin} min</div>
-            </button>
-          );
-        })}
-      </div>
 
-      {/* Selected Day Prepare-to-Train View */}
-      <div className="card p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              {plan.isRecoveryDay ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
-                  Recovery Day · 9k+ NEAT Steps
-                </span>
-              ) : (
-                <>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
-                    <Clock className="w-3 h-3" /> Gym {dynSchedule.gymStart}–{dynSchedule.gymEnd}
+              {/* Clear Primary CTA attached directly to the selected day */}
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onStartWorkout(selectedDay)}
+                  className="w-full sm:w-auto h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm transition-all active:scale-[0.99]"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  {plan.isRecoveryDay ? 'Start Recovery Session' : 'Start Lift'}
+                </button>
+                {!plan.isRecoveryDay && (
+                  <span className="hidden sm:inline text-xs font-mono text-[var(--text-muted)]">
+                    Pre-workout meal at {dynSchedule.mealTimes['Pre-Workout']}
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                    Pre-Workout Meal: {dynSchedule.mealTimes['Pre-Workout']}
-                  </span>
-                </>
-              )}
+                )}
+              </div>
             </div>
-            <h2 className="text-lg font-bold">{plan.title}</h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {plan.warmUp}
-            </p>
-          </div>
-          <span className="text-xs font-mono text-emerald-400 shrink-0">
-            ~{plan.estimatedDurationMin} min
-          </span>
-        </div>
 
         {/* Clean Exercise Cards with Live GIF Previews */}
         <div className="space-y-4">
@@ -350,32 +380,30 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                                 src={ex.gifUrl}
                                 alt={ex.name}
                                 loading="lazy"
-                                className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
+                                className="w-11 h-11 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
                               />
                             )}
                             <div className="min-w-0">
                               <div className="font-semibold text-sm truncate">{ex.name}</div>
-                              <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                                <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
-                                <span>·</span>
+                              <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5 truncate">
                                 <span className="font-mono tabular-nums text-[var(--text)]">
                                   {item.sets} × {item.repRange[0] === item.repRange[1] ? `${item.repRange[0]}s` : `${item.repRange[0]}–${item.repRange[1]}`}
                                 </span>
                                 <span>·</span>
-                                <span className="font-mono text-[11px]">Tempo {ex.tempo}</span>
-                                <span>·</span>
-                                <span className="font-mono text-[11px]">RIR {ex.targetRIR}</span>
+                                <span className="text-[var(--accent-text)] font-medium truncate">{ex.primaryMuscle}</span>
                               </div>
                             </div>
                           </button>
 
                           {subEx && (
                             <button
+                              type="button"
                               onClick={() => onSwapExercise(selectedDay, block.id, ex.id, subEx.id)}
                               title={`Swap to ${subEx.name}`}
                               className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
                             >
-                              <RefreshCw className="w-3 h-3" /> Swap
+                              <RefreshCw className="w-3 h-3" />
+                              <span className="hidden sm:inline">Swap</span>
                             </button>
                           )}
                         </div>
@@ -388,9 +416,12 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           })}
         </div>
 
-        <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-[var(--text-muted)]">
-          <strong className="text-amber-300">Post-Lifting HIIT / Cardio: </strong>
-          {plan.cardioPrescription}
+        <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 flex items-start gap-2.5 text-xs text-[var(--text-muted)]">
+          <Flame className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold text-[var(--text)]">Cardio: </span>
+            {plan.cardioPrescription}
+          </div>
         </div>
       </div>
 
