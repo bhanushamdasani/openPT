@@ -250,7 +250,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
         setCelebration(
           nextEx
             ? {
-                title: `${updatedEx.exerciseName.split('(')[0].trim()} Crushed!`,
+                title: `${updatedEx.exerciseName.split('(')[0].trim()} — Done`,
                 subtitle: `Next: ${nextEx.exerciseName} — ${nextDef?.setup ?? 'Controlled form'}`
               }
             : {

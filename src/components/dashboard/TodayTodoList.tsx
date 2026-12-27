@@ -28,7 +28,7 @@ export const TodayTodoList: React.FC<Props> = ({
     <div className="card overflow-hidden">
       <div className="px-5 py-4 border-b border-[var(--border)] space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold tracking-tight">Daily Protocol</h2>
+          <h2 className="text-sm font-bold tracking-tight">Today’s Plan</h2>
           <span className="font-mono text-xs font-bold text-[var(--accent-text)] tabular-nums">
             {completed.length}/{tasks.length} done
           </span>
@@ -68,7 +68,7 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onToggleTask(task.id);
                 }}
-                className="min-w-[48px] min-h-[48px] flex items-center justify-center shrink-0 text-[var(--text-muted)] hover:text-[var(--accent-text)] active:scale-95 transition-all"
+                className="w-10 h-10 flex items-center justify-center shrink-0 text-[var(--text-muted)] hover:text-[var(--accent-text)] active:scale-95 transition-all"
                 aria-label={`Mark ${task.title} complete`}
               >
                 <Circle className="w-5 h-5" />
@@ -80,19 +80,19 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onOpenTask(task);
                 }}
-                className="flex-1 min-w-0 text-left py-1 active:scale-[0.99] transition-all"
+                className="flex-1 min-w-0 text-left py-0.5 active:scale-[0.99] transition-all"
               >
-                <div className="flex items-start gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#00F0FF] tabular-nums shrink-0 mt-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] font-semibold text-[#00F0FF] tabular-nums shrink-0">
                     {task.time}
                   </span>
-                  <span className="text-sm font-medium leading-snug line-clamp-2">{task.title}</span>
                   {isNext && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C6FF00] text-black shrink-0 mt-0.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C6FF00] text-black shrink-0">
                       Now
                     </span>
                   )}
                 </div>
+                <div className="text-sm font-medium leading-snug line-clamp-2 mt-0.5">{task.title}</div>
                 <div className="text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">{task.subtitle}</div>
               </button>
 
@@ -102,7 +102,7 @@ export const TodayTodoList: React.FC<Props> = ({
                   haptic('tap');
                   onOpenTask(task);
                 }}
-                className={`min-h-[48px] px-3.5 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-all ${
+                className={`min-h-[40px] px-3 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition-all ${
                   isNext
                     ? 'bg-[#C6FF00] text-black'
                     : 'bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text)]'

@@ -76,9 +76,9 @@ export const MacroGlanceCard: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[var(--border)]">
         <div className="flex items-center gap-2 text-xs tabular-nums">
-          <Droplets className="w-4 h-4 text-[#00F0FF]" />
+          <Droplets className="w-4 h-4 text-[#00F0FF] shrink-0" />
           <span className="font-mono font-bold">{waterLiters.toFixed(1)}L</span>
           <span className="text-[var(--text-muted)]">/ {waterTarget}L</span>
         </div>
@@ -89,7 +89,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
               haptic('tap');
               onAddWater(0.25);
             }}
-            className="min-h-[48px] px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-bold active:scale-95 transition-all"
+            className="min-h-[40px] px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-bold active:scale-95 transition-all"
           >
             +250ml
           </button>
@@ -99,7 +99,7 @@ export const MacroGlanceCard: React.FC<Props> = ({
               haptic('tap');
               onAddWater(0.5);
             }}
-            className="min-h-[48px] px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-bold active:scale-95 transition-all"
+            className="min-h-[40px] px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-bold active:scale-95 transition-all"
           >
             +500ml
           </button>

@@ -137,7 +137,7 @@ export const DashboardPage: React.FC<Props> = ({
   const streakDays = Math.max(1, Object.keys(state.wakeClockInByDate ?? {}).length);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <DashboardHeader
         name={state.profile.name}
         greeting={greeting}
@@ -147,8 +147,8 @@ export const DashboardPage: React.FC<Props> = ({
         onOpenProfile={() => onNavigate('profile-settings')}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-5 space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <div className="lg:col-span-5 space-y-4 sm:space-y-5">
           <HeroActionCard
             task={upNextTask}
             onQuickLog={handleQuickLog}

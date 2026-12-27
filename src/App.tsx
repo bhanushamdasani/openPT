@@ -501,7 +501,7 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
           {saveError && (
             <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/25 px-4 py-2.5 text-xs text-rose-400">
               Could not save locally (storage may be full). Export a backup in Settings.

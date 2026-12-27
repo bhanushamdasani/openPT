@@ -83,9 +83,9 @@ export const ProfileSettingsPage: React.FC<Props> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <OpenPTLogo size="sm" className="mb-2" />
-          <h1 className="text-2xl font-bold tracking-tight">User Profile & System Settings</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Profile &amp; Settings</h1>
           <p className="text-sm text-[var(--text-muted)]">
-            Every metric, schedule anchor, macro override, and equipment item is editable and updates calculations live.
+            Targets, schedule, and gym equipment.
           </p>
         </div>
 

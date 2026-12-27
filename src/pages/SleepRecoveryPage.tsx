@@ -51,9 +51,9 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Sleep & Recovery Engine</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Sleep &amp; Recovery</h1>
         <p className="text-sm text-[var(--text-muted)]">
-          Wake-synced recovery engine ({state.profile.wakeTime} anchor). Tracks total 24-hour sleep, estimated sleep debt, caffeine cutoff, and joint readiness.
+          Track sleep duration, caffeine cutoff, and joint readiness.
         </p>
       </div>
 
