@@ -150,40 +150,33 @@ export const DietPlannerPage: React.FC<Props> = ({
     showToast(`Added ${selectedFood.name} to ${activeSlot}`);
   };
 
-  const formatTime12h = (hhmm: string) => {
-    const [hStr, mStr] = hhmm.split(':');
-    const h = Number(hStr);
-    if (Number.isNaN(h)) return hhmm;
-    const suffix = h >= 12 ? 'PM' : 'AM';
-    const h12 = h % 12 === 0 ? 12 : h % 12;
-    return `${h12}:${mStr ?? '00'} ${suffix}`;
-  };
-
   const handleShareDayPlan = async () => {
     haptic('tap');
-    const lines: string[] = [
-      `*Today's Kitchen Meal Plan — ${activeDayPlan.dayName}*`,
-      ''
-    ];
+    const lines: string[] = [`*${activeDayPlan.dayName} Food Plan*`, ''];
     activeDayPlan.meals.forEach((meal) => {
-      const mealTime = formatTime12h(dynSchedule.mealTimes[meal.slot] ?? meal.time);
-      lines.push(`*${mealTime} · ${meal.slot}*`);
-      lines.push(`Dish: *${meal.title}*`);
+      const mealTime = dynSchedule.mealTimes[meal.slot] ?? meal.time;
+      const cleanSlot =
+        meal.slot === 'Pre-Workout'
+          ? 'Evening Snack'
+          : meal.slot === 'Post-Workout'
+          ? 'After Gym'
+          : meal.slot;
+      lines.push(`*${mealTime} · ${cleanSlot}* — ${meal.title}`);
       meal.items.forEach((item) => {
         const food = allFoods.find((f) => f.id === item.foodId);
         if (food) {
-          const cleanName = food.name.replace(/\s*\((DRY weight|COOKED[^)]*|RAW|Plain|Dry Roasted)\)/gi, '').trim();
-          const unit = food.category === 'Dairy & Whey' && food.name.toLowerCase().includes('milk') ? 'ml' : 'g';
-          const stateLabel = food.state === 'raw_dry' ? 'dry/raw before cooking' : 'cooked/ready';
-          lines.push(`  • ${cleanName} — ${item.grams} ${unit} (${stateLabel})`);
+          const cleanName = food.name.replace(/\s*\([^)]*\)/g, '').trim();
+          const isLiquid = /milk|buttermilk|curd|water/i.test(food.name);
+          const unit = isLiquid ? ' ml' : 'g';
+          const tag = food.state === 'raw_dry' ? ' (dry)' : '';
+          lines.push(`- ${cleanName}: ${item.grams}${unit}${tag}`);
         }
       });
       if (meal.prepNote) {
-        lines.push(`  _How to prep: ${meal.prepNote}_`);
+        lines.push(`  Note: ${meal.prepNote}`);
       }
       lines.push('');
     });
-    lines.push('— openPT');
 
     const text = lines.join('\n');
 
