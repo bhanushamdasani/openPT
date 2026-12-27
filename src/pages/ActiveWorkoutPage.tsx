@@ -19,7 +19,8 @@ import {
   XCircle,
   Sparkles,
   Eye,
-  Sun
+  Sun,
+  MoreHorizontal
 } from 'lucide-react';
 
 interface Props {
@@ -44,6 +45,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
   // Screen Wake Lock ("Keep Screen Awake" during workout)
   const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Built-in HIIT Interval Timer
   const [hiitOpen, setHiitOpen] = useState(false);
@@ -205,7 +207,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
         <button
           onClick={() => setSummarySession(null)}
-          className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold py-2.5 text-sm"
+          className="w-full h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-sm active:scale-[0.98] transition-all"
         >
           Done
         </button>
@@ -215,14 +217,14 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
   if (!session) {
     return (
-      <div className="max-w-xl mx-auto rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-8 text-center space-y-4">
+      <div className="max-w-xl mx-auto card p-8 text-center space-y-4">
         <h2 className="text-xl font-bold">No Active Workout</h2>
         <p className="text-sm text-[var(--text-muted)]">
-          Start today’s scheduled session or pick any day from the Workout Planner. Your sets save automatically offline in IndexedDB.
+          Start today’s scheduled workout or pick any session from Workouts. Your progress saves automatically.
         </p>
         <button
           onClick={onStartToday}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-5 py-2.5 text-sm"
+          className="h-11 inline-flex items-center gap-2 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm active:scale-[0.98] transition-all"
         >
           <Play className="w-4 h-4 fill-current" /> Start Today’s Workout
         </button>
@@ -358,21 +360,24 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   return (
     <div className="space-y-5 pb-20">
       {/* Sticky Active Header */}
-      <div className="sticky top-0 z-20 rounded-2xl bg-[var(--surface)]/95 backdrop-blur border border-[var(--border)] p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        <div>
-          <div className="text-xs text-emerald-400 font-semibold">{session.dayName} · Active Session</div>
-          <h1 className="text-lg font-bold leading-tight">{session.title}</h1>
+      <div className="sticky top-14 z-20 card-glass p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+            {session.dayName} · {session.status === 'paused' ? 'Paused' : 'Live'}
+          </div>
+          <h1 className="text-base sm:text-lg font-bold leading-tight truncate">{session.title}</h1>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="text-right tabular-nums">
-            <div className="text-xs text-[var(--text-muted)]">Duration · Volume</div>
-            <div className="text-sm font-bold font-mono">
+        <div className="flex items-center gap-2 shrink-0 relative">
+          <div className="text-right tabular-nums mr-1">
+            <div className="text-[10px] text-[var(--text-muted)]">Time · Volume</div>
+            <div className="text-xs sm:text-sm font-bold font-mono">
               {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')} · {session.totalVolumeKg.toLocaleString()} kg
             </div>
           </div>
 
           <button
+            type="button"
             onClick={() => {
               if (session.status === 'active') {
                 onUpdateSession({
@@ -390,57 +395,79 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 });
               }
             }}
-            className="p-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]"
+            className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center"
             title={session.status === 'active' ? 'Pause' : 'Resume'}
+            aria-label={session.status === 'active' ? 'Pause workout' : 'Resume workout'}
           >
             {session.status === 'active' ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </button>
 
           <button
-            onClick={() => setWakeLockActive(!wakeLockActive)}
-            className={`p-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 ${
-              wakeLockActive
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-                : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
-            }`}
-            title="Keep screen awake during workout"
-          >
-            <Sun className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => setHiitOpen(!hiitOpen)}
-            className="rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold px-3 py-2 text-xs"
-          >
-            HIIT Timer
-          </button>
-
-          <button
+            type="button"
             onClick={handleFinish}
-            className="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 text-sm"
+            className="h-9 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-3.5 text-xs sm:text-sm active:scale-95 transition-all"
           >
             Finish
           </button>
 
           <button
-            onClick={() => onUpdateSession(null)}
-            className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/10"
-            title="Abandon Workout"
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
+            aria-label="Workout options"
           >
-            <XCircle className="w-4 h-4" />
+            <MoreHorizontal className="w-4 h-4" />
           </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-11 w-52 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl p-1.5 z-30 space-y-1 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setHiitOpen((v) => !v);
+                  setMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-elevated)] flex items-center justify-between font-medium"
+              >
+                <span className="inline-flex items-center gap-2"><Clock className="w-3.5 h-3.5 text-[#00F0FF]" /> Interval Timer</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{hiitOpen ? 'On' : 'Off'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setWakeLockActive((v) => !v);
+                  setMenuOpen(false);
+                }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-elevated)] flex items-center justify-between font-medium"
+              >
+                <span className="inline-flex items-center gap-2"><Sun className="w-3.5 h-3.5 text-amber-400" /> Keep Screen Awake</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{wakeLockActive ? 'On' : 'Off'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onUpdateSession(null);
+                }}
+                className="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-400 flex items-center gap-2 font-medium"
+              >
+                <XCircle className="w-3.5 h-3.5" /> Cancel Workout
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* HIIT Interval Timer */}
+      {/* Interval / Cardio Timer */}
       {hiitOpen && (
-        <div className="rounded-2xl bg-[var(--surface)] border border-amber-500/30 p-4 space-y-3">
+        <div className="card p-4 space-y-3 border-[#00F0FF]/30">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-              HIIT Interval Timer · Round {hiitCurrentRound}/{hiitRounds}
+            <div className="text-xs font-bold uppercase tracking-wider text-[#00F0FF]">
+              Interval Timer · Round {hiitCurrentRound}/{hiitRounds}
             </div>
             <div className="flex gap-1.5 text-xs">
               <button
+                type="button"
                 onClick={() => {
                   setHiitRunning(false);
                   setHiitWorkSec(30);
@@ -450,11 +477,12 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   setHiitPhase('work');
                   setHiitSecondsLeft(30);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]"
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
               >
-                30s/60s × 8 (Bike)
+                30s / 60s
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setHiitRunning(false);
                   setHiitWorkSec(60);
@@ -464,34 +492,36 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   setHiitPhase('work');
                   setHiitSecondsLeft(60);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)]"
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
               >
-                60s/60s × 8 (Incline)
+                60s / 60s
               </button>
             </div>
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className={`text-xs font-bold uppercase ${hiitPhase === 'work' ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {hiitPhase === 'work' ? 'WORK HARD (RPE 8–9)' : 'RECOVER / EASY SPIN'}
+              <div className={`text-xs font-bold uppercase ${hiitPhase === 'work' ? 'text-[#C6FF00]' : 'text-[#00F0FF]'}`}>
+                {hiitPhase === 'work' ? 'Work' : 'Rest'}
               </div>
               <div className="text-3xl font-bold font-mono tabular-nums">{hiitSecondsLeft}s</div>
             </div>
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => setHiitRunning(!hiitRunning)}
-                className="rounded-xl bg-amber-500 text-slate-950 font-semibold px-4 py-2 text-xs"
+                className="h-9 rounded-xl bg-[#C6FF00] text-black font-bold px-4 text-xs"
               >
-                {hiitRunning ? 'Pause' : 'Start HIIT'}
+                {hiitRunning ? 'Pause' : 'Start'}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setHiitRunning(false);
                   setHiitCurrentRound(1);
                   setHiitPhase('work');
                   setHiitSecondsLeft(hiitWorkSec);
                 }}
-                className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-xs"
+                className="h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-medium"
               >
                 Reset
               </button>
