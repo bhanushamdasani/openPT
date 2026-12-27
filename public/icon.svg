@@ -1,2 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 152 152"><title>openPT</title><rect x="-26" y="-26" width="152" height="152" fill="#040407"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 152 152"><title>openPT</title><rect x="-26" y="-26" width="152" height="152" rx="28" fill="#040407"/>
 <path fill="#B2FA12" fill-rule="evenodd" d="M50 0C35 0 26 1 19 9Q7 22 20 44C5 59 6 80 18 93Q24 100 31 100H69Q76 100 82 93C94 80 95 59 80 44Q93 22 81 9C74 1 65 0 50 0ZM50 12.5C31 12.5 19 14 31 37Q50 28 69 37C81 14 69 12.5 50 12.5ZM33 58A3.8 3.8 0 0 1 40.6 58V66.4A3.8 3.8 0 0 1 33 66.4ZM54 62C58 55 67 55 71 62C72.6 65 68.5 67 66.7 64.6C64.6 61 60.4 61 58.3 64.6C56.5 67 52.4 65 54 62Z"/></svg>

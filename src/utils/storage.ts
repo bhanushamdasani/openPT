@@ -23,11 +23,24 @@ function getDb() {
   return dbPromise;
 }
 
+export function getSystemPreferredTheme(): 'dark' | 'light' {
+  try {
+    const saved = localStorage.getItem('openpt_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
+  } catch {
+    return 'dark';
+  }
+}
+
 export function createInitialAppState(): AppState {
   const today = getTodayISO();
   return {
     schemaVersion: 7,
-    theme: 'dark',
+    theme: getSystemPreferredTheme(),
     profile: { ...DEFAULT_PROFILE, onboardingCompleted: false },
     workoutPlan: DEFAULT_WORKOUT_PLAN,
     workoutSessions: [],

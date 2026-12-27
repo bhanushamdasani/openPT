@@ -164,8 +164,16 @@ export function App() {
     };
     const idleTimer = window.setTimeout(prefetch, 1500);
 
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const onSystemThemeChange = (e: MediaQueryListEvent) => {
+      if (localStorage.getItem('openpt_theme')) return;
+      setState((prev) => (prev ? { ...prev, theme: e.matches ? 'dark' : 'light' } : prev));
+    };
+    media?.addEventListener?.('change', onSystemThemeChange);
+
     return () => {
       window.clearTimeout(idleTimer);
+      media?.removeEventListener?.('change', onSystemThemeChange);
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
@@ -206,7 +214,11 @@ export function App() {
         initialProfile={state.profile}
         theme={state.theme}
         onToggleTheme={() =>
-          updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
+          updateState((prev) => {
+            const next = prev.theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('openpt_theme', next);
+            return { ...prev, theme: next };
+          })
         }
         onComplete={(updated) => {
           const today = getTodayISO();
@@ -598,7 +610,11 @@ export function App() {
             )}
             <button
               onClick={() =>
-                updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
+                updateState((prev) => {
+                  const next = prev.theme === 'dark' ? 'light' : 'dark';
+                  localStorage.setItem('openpt_theme', next);
+                  return { ...prev, theme: next };
+                })
               }
               className="p-2 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
               aria-label="Toggle theme"
@@ -724,7 +740,11 @@ export function App() {
                 }))
               }
               onToggleTheme={() =>
-                updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
+                updateState((prev) => {
+                  const next = prev.theme === 'dark' ? 'light' : 'dark';
+                  localStorage.setItem('openpt_theme', next);
+                  return { ...prev, theme: next };
+                })
               }
               onImportState={(newState: AppState) => setState(newState)}
               onRerunOnboarding={async () => {
