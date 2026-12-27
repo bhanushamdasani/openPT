@@ -28,29 +28,91 @@ export const WelcomeOnboarding: React.FC<Props> = ({
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [form, setForm] = useState<UserProfile>(initialProfile);
-  const [selectedGoals, setSelectedGoals] = useState<UserProfile['goal'][]>([initialProfile.goal]);
+
+  // Blank registration inputs with placeholder suggestions (no prefilled personal data)
+  const [nameInput, setNameInput] = useState('');
+  const [sexInput, setSexInput] = useState<'male' | 'female' | null>(null);
+  const [ageInput, setAgeInput] = useState('');
+  const [heightInput, setHeightInput] = useState('');
+  const [weightInput, setWeightInput] = useState('');
+  const [targetWeightInput, setTargetWeightInput] = useState('');
+  const [wakeInput, setWakeInput] = useState('');
+  const [stepsInput, setStepsInput] = useState('');
+  const [selectedGoals, setSelectedGoals] = useState<UserProfile['goal'][]>([]);
+  const [stepError, setStepError] = useState<string | null>(null);
+
+  const parsedAge = Number(ageInput);
+  const parsedHeight = Number(heightInput);
+  const parsedWeight = Number(weightInput);
+  const parsedTargetWeight = Number(targetWeightInput);
+  const parsedSteps = Number(stepsInput);
+
+  const step1Valid =
+    nameInput.trim().length > 0 &&
+    sexInput !== null &&
+    Number.isFinite(parsedAge) &&
+    parsedAge >= 12 &&
+    parsedAge <= 90 &&
+    Number.isFinite(parsedHeight) &&
+    parsedHeight >= 110 &&
+    parsedHeight <= 240 &&
+    Number.isFinite(parsedWeight) &&
+    parsedWeight >= 30 &&
+    parsedWeight <= 250 &&
+    Number.isFinite(parsedTargetWeight) &&
+    parsedTargetWeight >= 30 &&
+    parsedTargetWeight <= 250;
+
+  const step3Valid =
+    selectedGoals.length > 0 &&
+    /^\d{2}:\d{2}$/.test(wakeInput) &&
+    Number.isFinite(parsedSteps) &&
+    parsedSteps >= 1000 &&
+    parsedSteps <= 50000;
 
   const toggleGoal = (id: UserProfile['goal']) => {
     haptic('tap');
+    setStepError(null);
     const exists = selectedGoals.includes(id);
     const next = exists ? selectedGoals.filter((g) => g !== id) : [...selectedGoals, id];
-    const resolved = next.length > 0 ? next : [id];
-    setSelectedGoals(resolved);
-    const primaryGoal: UserProfile['goal'] = resolved.includes('fat_loss_recomp')
-      ? 'fat_loss_recomp'
-      : resolved.includes('muscle_gain')
-      ? 'muscle_gain'
-      : 'maintenance';
-    setForm({ ...form, goal: primaryGoal });
+    setSelectedGoals(next);
+    if (next.length > 0) {
+      const primaryGoal: UserProfile['goal'] = next.includes('fat_loss_recomp')
+        ? 'fat_loss_recomp'
+        : next.includes('muscle_gain')
+        ? 'muscle_gain'
+        : 'maintenance';
+      setForm((prev) => ({ ...prev, goal: primaryGoal }));
+    }
   };
 
   const bmi = useMemo(() => {
-    const h = Math.max(1.2, form.heightCm / 100);
-    return Number((form.weightKg / (h * h)).toFixed(1));
-  }, [form.heightCm, form.weightKg]);
+    if (!parsedHeight || !parsedWeight || parsedHeight < 110 || parsedWeight < 30) return null;
+    const h = parsedHeight / 100;
+    return Number((parsedWeight / (h * h)).toFixed(1));
+  }, [parsedHeight, parsedWeight]);
 
-  const weightDelta = Number((form.targetWeightKg - form.weightKg).toFixed(1));
-  const liveTargets = useMemo(() => calculateNutritionTargets(form), [form]);
+  const weightDelta =
+    parsedWeight > 0 && parsedTargetWeight > 0
+      ? Number((parsedTargetWeight - parsedWeight).toFixed(1))
+      : null;
+
+  const previewProfile = useMemo<UserProfile>(
+    () => ({
+      ...form,
+      name: nameInput.trim() || 'User',
+      sex: sexInput ?? 'male',
+      age: parsedAge || 25,
+      heightCm: parsedHeight || 170,
+      weightKg: parsedWeight || 70,
+      targetWeightKg: parsedTargetWeight || 70,
+      wakeTime: wakeInput || '07:00',
+      dailyStepTarget: parsedSteps || 8000
+    }),
+    [form, nameInput, sexInput, parsedAge, parsedHeight, parsedWeight, parsedTargetWeight, wakeInput, parsedSteps]
+  );
+
+  const liveTargets = useMemo(() => calculateNutritionTargets(previewProfile), [previewProfile]);
 
   const toggleHomeEq = (id: HomeEquipment) => {
     haptic('tap');
@@ -59,9 +121,44 @@ export const WelcomeOnboarding: React.FC<Props> = ({
     setForm({ ...form, homeEquipment: next.length > 0 ? next : ['bodyweight'] });
   };
 
+  const handleStep1Continue = () => {
+    if (!step1Valid) {
+      setStepError('Please fill in your name, sex, age, height, and weights to continue.');
+      return;
+    }
+    setStepError(null);
+    haptic('tap');
+    setForm((prev) => ({
+      ...prev,
+      name: nameInput.trim(),
+      sex: sexInput!,
+      age: parsedAge,
+      heightCm: parsedHeight,
+      weightKg: parsedWeight,
+      targetWeightKg: parsedTargetWeight
+    }));
+    setStep(2);
+  };
+
   const finish = () => {
+    if (!step3Valid) {
+      setStepError('Select at least one goal, pick a wake-up time, and enter a daily step target.');
+      return;
+    }
+    setStepError(null);
     haptic('success');
-    onComplete({ ...form, onboardingCompleted: true });
+    onComplete({
+      ...form,
+      name: nameInput.trim(),
+      sex: sexInput!,
+      age: parsedAge,
+      heightCm: parsedHeight,
+      weightKg: parsedWeight,
+      targetWeightKg: parsedTargetWeight,
+      wakeTime: wakeInput,
+      dailyStepTarget: parsedSteps,
+      onboardingCompleted: true
+    });
   };
 
   return (
@@ -120,36 +217,41 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                 <div className="flex items-baseline justify-between">
                   <h1 className="text-xl font-bold tracking-tight">Tell us about yourself</h1>
                   <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
-                    BMI <strong className="text-[var(--text)]">{bmi}</strong>
+                    BMI <strong className="text-[var(--text)]">{bmi ?? '—'}</strong>
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <label className="col-span-2 text-[var(--text-muted)] font-medium">
-                    Name
+                    Name *
                     <input
                       type="text"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Your name"
+                      required
+                      value={nameInput}
+                      onChange={(e) => {
+                        setStepError(null);
+                        setNameInput(e.target.value);
+                      }}
+                      placeholder="e.g. Alex"
                       className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)]"
                     />
                   </label>
 
                   <div className="col-span-2">
                     <span className="text-[var(--text-muted)] font-medium block mb-1.5">
-                      Sex (used for BMR &amp; calorie targets)
+                      Sex * (used for BMR &amp; calorie targets)
                     </span>
                     <div className="grid grid-cols-2 gap-2">
                       {(['male', 'female'] as const).map((sx) => {
-                        const active = form.sex === sx;
+                        const active = sexInput === sx;
                         return (
                           <button
                             type="button"
                             key={sx}
                             onClick={() => {
                               haptic('tap');
-                              setForm({ ...form, sex: sx });
+                              setStepError(null);
+                              setSexInput(sx);
                             }}
                             className={`py-2.5 rounded-xl text-xs font-semibold capitalize border transition-colors ${
                               active
@@ -165,69 +267,100 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                   </div>
 
                   <label className="text-[var(--text-muted)] font-medium">
-                    Age
+                    Age *
                     <input
                       type="number"
-                      min={14}
-                      max={85}
-                      value={form.age}
-                      onChange={(e) => setForm({ ...form, age: Number(e.target.value) })}
+                      inputMode="numeric"
+                      required
+                      min={12}
+                      max={90}
+                      value={ageInput}
+                      placeholder="e.g. 25"
+                      onChange={(e) => {
+                        setStepError(null);
+                        setAgeInput(e.target.value);
+                      }}
                       className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
                   <label className="text-[var(--text-muted)] font-medium">
-                    Height (cm)
+                    Height (cm) *
                     <input
                       type="number"
-                      min={120}
-                      max={230}
-                      value={form.heightCm}
-                      onChange={(e) => setForm({ ...form, heightCm: Number(e.target.value) })}
+                      inputMode="numeric"
+                      required
+                      min={110}
+                      max={240}
+                      value={heightInput}
+                      placeholder="e.g. 175"
+                      onChange={(e) => {
+                        setStepError(null);
+                        setHeightInput(e.target.value);
+                      }}
                       className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
                   <label className="text-[var(--text-muted)] font-medium">
-                    Current Weight (kg)
+                    Current Weight (kg) *
                     <input
                       type="number"
+                      inputMode="decimal"
+                      required
                       step="0.5"
-                      value={form.weightKg}
-                      onChange={(e) => setForm({ ...form, weightKg: Number(e.target.value) })}
+                      min={30}
+                      max={250}
+                      value={weightInput}
+                      placeholder="e.g. 72"
+                      onChange={(e) => {
+                        setStepError(null);
+                        setWeightInput(e.target.value);
+                      }}
                       className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
                   <label className="text-[var(--text-muted)] font-medium">
-                    Target Weight (kg)
+                    Target Weight (kg) *
                     <input
                       type="number"
+                      inputMode="decimal"
+                      required
                       step="0.5"
-                      value={form.targetWeightKg}
-                      onChange={(e) => setForm({ ...form, targetWeightKg: Number(e.target.value) })}
+                      min={30}
+                      max={250}
+                      value={targetWeightInput}
+                      placeholder="e.g. 68"
+                      onChange={(e) => {
+                        setStepError(null);
+                        setTargetWeightInput(e.target.value);
+                      }}
                       className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1 text-[var(--text-muted)]">
-                  <span>Weight goal</span>
-                  <span className="font-mono font-semibold text-[var(--accent-text)]">
-                    {weightDelta === 0
-                      ? 'Maintain & recomposition'
-                      : weightDelta < 0
-                      ? `${weightDelta} kg`
-                      : `+${weightDelta} kg`}
-                  </span>
-                </div>
+                {weightDelta !== null && (
+                  <div className="flex items-center justify-between text-xs pt-1 text-[var(--text-muted)]">
+                    <span>Weight goal</span>
+                    <span className="font-mono font-semibold text-[var(--accent-text)]">
+                      {weightDelta === 0
+                        ? 'Maintain & recomposition'
+                        : weightDelta < 0
+                        ? `${weightDelta} kg`
+                        : `+${weightDelta} kg`}
+                    </span>
+                  </div>
+                )}
+
+                {stepError && (
+                  <p className="text-xs text-rose-400 font-medium">{stepError}</p>
+                )}
 
                 <button
                   type="button"
-                  onClick={() => {
-                    haptic('tap');
-                    setStep(2);
-                  }}
+                  onClick={handleStep1Continue}
                   className="w-full rounded-xl bg-[#C6FF00] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                 >
                   Continue <ArrowRight className="w-4 h-4" />
@@ -392,11 +525,15 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1.5">
                     <label className="text-[var(--text-muted)] font-medium block">
-                      Wake-Up Time
+                      Wake-Up Time *
                       <input
                         type="time"
-                        value={form.wakeTime}
-                        onChange={(e) => setForm({ ...form, wakeTime: e.target.value })}
+                        required
+                        value={wakeInput}
+                        onChange={(e) => {
+                          setStepError(null);
+                          setWakeInput(e.target.value);
+                        }}
                         className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono"
                       />
                     </label>
@@ -407,10 +544,11 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           key={wt}
                           onClick={() => {
                             haptic('tap');
-                            setForm({ ...form, wakeTime: wt });
+                            setStepError(null);
+                            setWakeInput(wt);
                           }}
                           className={`px-2 py-0.5 rounded-md font-mono text-[10px] border ${
-                            form.wakeTime === wt
+                            wakeInput === wt
                               ? 'bg-[#C6FF00] text-black border-[#C6FF00] font-bold'
                               : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                           }`}
@@ -423,12 +561,20 @@ export const WelcomeOnboarding: React.FC<Props> = ({
 
                   <div className="space-y-1.5">
                     <label className="text-[var(--text-muted)] font-medium block">
-                      Daily Step Target
+                      Daily Step Target *
                       <input
                         type="number"
+                        inputMode="numeric"
+                        required
                         step="500"
-                        value={form.dailyStepTarget}
-                        onChange={(e) => setForm({ ...form, dailyStepTarget: Number(e.target.value) })}
+                        min={1000}
+                        max={50000}
+                        value={stepsInput}
+                        placeholder="e.g. 8000"
+                        onChange={(e) => {
+                          setStepError(null);
+                          setStepsInput(e.target.value);
+                        }}
                         className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C6FF00] focus:outline-none px-3 py-2 text-sm text-[var(--text)] font-mono tabular-nums"
                       />
                     </label>
@@ -439,10 +585,11 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           key={st}
                           onClick={() => {
                             haptic('tap');
-                            setForm({ ...form, dailyStepTarget: st });
+                            setStepError(null);
+                            setStepsInput(String(st));
                           }}
                           className={`px-2 py-0.5 rounded-md font-mono text-[10px] border ${
-                            form.dailyStepTarget === st
+                            parsedSteps === st
                               ? 'bg-[#C6FF00] text-black border-[#C6FF00] font-bold'
                               : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                           }`}
@@ -453,6 +600,10 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                     </div>
                   </div>
                 </div>
+
+                {stepError && (
+                  <p className="text-xs text-rose-400 font-medium">{stepError}</p>
+                )}
 
                 {/* Daily Targets Preview */}
                 <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 grid grid-cols-3 gap-2 text-center">
