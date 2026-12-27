@@ -3,6 +3,7 @@ import { AppState, EquipmentType, HomeEquipment, TrainingMode, UserProfile } fro
 import { calculateNutritionTargets } from '../utils/calculations';
 import { exportStateAsJson } from '../utils/storage';
 import { CheckCircle2, Download, Moon, RotateCcw, Sun } from 'lucide-react';
+import { OpenPTLogo } from '../components/OpenPTLogo';
 
 interface Props {
   state: AppState;
@@ -81,6 +82,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
     <div className="space-y-6 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
+          <OpenPTLogo size="sm" className="mb-2" />
           <h1 className="text-2xl font-bold tracking-tight">User Profile & System Settings</h1>
           <p className="text-sm text-[var(--text-muted)]">
             Every metric, schedule anchor, macro override, and equipment item is editable and updates calculations live.

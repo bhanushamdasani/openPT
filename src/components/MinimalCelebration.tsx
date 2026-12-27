@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { OpenPTLogo } from './OpenPTLogo';
 
 interface Props {
   visible: boolean;
@@ -8,7 +9,7 @@ interface Props {
   onDismiss: () => void;
 }
 
-const COLORS = ['#C8F135', '#38BDF8', '#FFFFFF', '#FB923C'];
+const COLORS = ['#B2FA12', '#00F0FF', '#FFFFFF', '#FB923C'];
 
 export const MinimalCelebration: React.FC<Props> = ({ visible, title, subtitle, onDismiss }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -77,8 +78,8 @@ export const MinimalCelebration: React.FC<Props> = ({ visible, title, subtitle, 
         className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md cursor-pointer rounded-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-[#C8F135]/50 px-4 py-3.5 shadow-2xl flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#C8F135] text-black flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] dark:bg-[#040407] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
+            <OpenPTLogo size="sm" showWordmark={false} className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="text-sm font-bold text-[var(--accent-text)] truncate">{title}</div>
