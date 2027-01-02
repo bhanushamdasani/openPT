@@ -9,6 +9,12 @@ interface Props {
 }
 
 export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
+  const [gifError, setGifError] = React.useState(false);
+
+  React.useEffect(() => {
+    setGifError(false);
+  }, [exercise?.id]);
+
   if (!exercise) return null;
 
   return (
@@ -52,12 +58,19 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
         {/* Real GitHub GIF + Muscle Map */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {exercise.gifUrl && (
-            <div className="rounded-xl bg-[#F4F5F7] dark:bg-white/95 p-3 flex flex-col items-center justify-center">
-              <img
-                src={exercise.gifUrl}
-                alt={exercise.name}
-                className="max-h-48 object-contain rounded-lg"
-              />
+            <div className="rounded-xl bg-[#F4F5F7] dark:bg-white/95 p-3 flex flex-col items-center justify-center min-h-[160px]">
+              {!gifError ? (
+                <img
+                  src={exercise.gifUrl}
+                  alt={exercise.name}
+                  onError={() => setGifError(true)}
+                  className="max-h-48 object-contain rounded-lg"
+                />
+              ) : (
+                <div className="text-center px-3 py-6 text-xs text-slate-600">
+                  GIF preview unavailable offline. Connect once while viewing this exercise to cache it for offline use.
+                </div>
+              )}
               <span className="text-[10px] text-slate-600 mt-1.5 font-medium">
                 Form demonstration · {exercise.primaryMuscle}
                 {exercise.secondaryMuscles.length > 0 ? ` + ${exercise.secondaryMuscles.join(', ')}` : ''} ·{' '}

@@ -12,8 +12,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Eye,
-  MessageSquare,
   MoreHorizontal,
   Pause,
   Play,
@@ -42,13 +40,6 @@ function nextSetType(current: LoggedSet['type']): LoggedSet['type'] {
   return SET_TYPE_CYCLE[(idx + 1) % SET_TYPE_CYCLE.length];
 }
 
-function nextRir(current: number): number {
-  // Cycle 2 -> 1 -> 0 -> 3 -> 4 -> 2 for fast one-tap gym logging
-  const order = [2, 1, 0, 3, 4];
-  const idx = order.indexOf(current);
-  return idx === -1 ? 2 : order[(idx + 1) % order.length];
-}
-
 export const ActiveWorkoutPage: React.FC<Props> = ({
   state,
   onUpdateSession,
@@ -63,16 +54,15 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
   const [celebration, setCelebration] = useState<{ title: string; subtitle: string } | null>(null);
 
-  // UI state
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [collapsedExercises, setCollapsedExercises] = useState<Record<number, boolean>>({});
-  const [openNotes, setOpenNotes] = useState<Record<number, boolean>>({});
   const [swapPickerIdx, setSwapPickerIdx] = useState<number | null>(null);
   const [addExerciseOpen, setAddExerciseOpen] = useState(false);
   const [exerciseSearch, setExerciseSearch] = useState('');
   const [muscleFilter, setMuscleFilter] = useState<'All' | MuscleGroup>('All');
+  const [brokenGifs, setBrokenGifs] = useState<Record<string, boolean>>({});
 
   // Built-in HIIT Interval Timer
   const [hiitOpen, setHiitOpen] = useState(false);
@@ -186,7 +176,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     };
   }, [restEndAt]);
 
-  // Map previous completed sets by exerciseId for quick "Prev" reference
   const previousSetsByExercise = useMemo(() => {
     const map: Record<string, LoggedSet[]> = {};
     const completed = [...state.workoutSessions].reverse().filter((s) => s.status === 'completed');
@@ -227,7 +216,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     );
 
     return (
-      <div className="max-w-2xl mx-auto card p-6 space-y-5 border-[var(--accent-border)]">
+      <div className="max-w-xl mx-auto card p-6 space-y-5 border-[var(--accent-border)]">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
             <Trophy className="w-6 h-6" />
@@ -246,17 +235,17 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
             </div>
           </div>
           <div className="card-elevated p-3">
-            <div className="text-xs text-[var(--text-muted)]">Total Volume</div>
+            <div className="text-xs text-[var(--text-muted)]">Volume</div>
             <div className="text-lg font-bold font-mono tabular-nums mt-0.5">
               {summarySession.totalVolumeKg.toLocaleString()} kg
             </div>
           </div>
           <div className="card-elevated p-3">
-            <div className="text-xs text-[var(--text-muted)]">Completed Sets</div>
+            <div className="text-xs text-[var(--text-muted)]">Sets</div>
             <div className="text-lg font-bold font-mono tabular-nums mt-0.5">{totalSets}</div>
           </div>
           <div className="card-elevated p-3">
-            <div className="text-xs text-[var(--text-muted)]">Total Reps</div>
+            <div className="text-xs text-[var(--text-muted)]">Reps</div>
             <div className="text-lg font-bold font-mono tabular-nums mt-0.5">{totalReps}</div>
           </div>
         </div>
@@ -328,16 +317,15 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
       if (updatedEx && updatedEx.sets.every((s) => s.completed)) {
         haptic('success');
         const nextEx = nextExercises[exIdx + 1];
-        const nextDef = nextEx ? EXERCISES.find((e) => e.id === nextEx.exerciseId) : null;
         setCelebration(
           nextEx
             ? {
                 title: `${updatedEx.exerciseName.split('(')[0].trim()} — Done`,
-                subtitle: `Next: ${nextEx.exerciseName} — ${nextDef?.setup ?? 'Controlled form'}`
+                subtitle: `Up next: ${nextEx.exerciseName}`
               }
             : {
                 title: 'All Exercises Complete!',
-                subtitle: 'Tap Finish at the top to save your session & PRs.'
+                subtitle: 'Tap Finish at the top to save your workout.'
               }
         );
       }
@@ -348,13 +336,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
       exercises: nextExercises,
       totalVolumeKg: computeVolume(nextExercises)
     });
-  };
-
-  const updateExerciseNotes = (exIdx: number, notes: string) => {
-    const nextExercises = session.exercises.map((ex, i) =>
-      i === exIdx ? { ...ex, notes } : ex
-    );
-    onUpdateSession({ ...session, exercises: nextExercises });
   };
 
   const addSet = (exIdx: number) => {
@@ -494,32 +475,32 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   const restPct = restTotalSec > 0 ? Math.min(100, Math.round((restRemaining / restTotalSec) * 100)) : 0;
 
   return (
-    <div className="space-y-4 pb-24">
-      {/* Sticky Active Header with Progress Bar */}
-      <div className="sticky top-14 z-20 card-glass overflow-hidden">
-        <div className="p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-2xl mx-auto space-y-4 pb-24">
+      {/* Clean Sticky Header */}
+      <div className="sticky top-12 sm:top-14 z-20 card-glass overflow-hidden">
+        <div className="p-3 sm:p-4 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   session.status === 'paused' ? 'bg-amber-400' : 'bg-[#C6FF00] animate-pulse'
                 }`}
               />
-              <span>
-                {session.dayName} · {session.status === 'paused' ? 'Paused' : 'Live'}
-              </span>
+              <span className="truncate">{session.dayName}</span>
               <span className="text-[var(--text-muted)] font-mono">
                 · {completedSetsCount}/{totalSetsCount} sets
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-bold leading-tight truncate mt-0.5">{session.title}</h1>
+            <h1 className="text-sm sm:text-base font-bold leading-tight truncate mt-0.5">{session.title}</h1>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 relative">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
             <div className="text-right tabular-nums mr-1">
-              <div className="text-[10px] text-[var(--text-muted)]">Time · Volume</div>
               <div className="text-xs sm:text-sm font-bold font-mono">
-                {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')} · {session.totalVolumeKg.toLocaleString()} kg
+                {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
+              </div>
+              <div className="text-[10px] text-[var(--text-muted)] font-mono">
+                {session.totalVolumeKg.toLocaleString()} kg
               </div>
             </div>
 
@@ -543,7 +524,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 }
               }}
               className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text)]"
-              title={session.status === 'active' ? 'Pause' : 'Resume'}
               aria-label={session.status === 'active' ? 'Pause workout' : 'Resume workout'}
             >
               {session.status === 'active' ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -648,7 +628,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Session Completion Progress Bar */}
         <div className="h-1 w-full bg-[var(--surface-elevated)]">
           <div
             className="h-full bg-[#C6FF00] transition-all duration-300"
@@ -657,43 +636,11 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Quick Exercise Jump Strip */}
-      {session.exercises.length > 1 && (
-        <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 -mx-1 px-1">
-          {session.exercises.map((ex, idx) => {
-            const doneCount = ex.sets.filter((s) => s.completed).length;
-            const allDone = doneCount === ex.sets.length && ex.sets.length > 0;
-            const shortName = ex.exerciseName.split('(')[0].trim();
-            return (
-              <button
-                key={`${ex.exerciseId}-nav-${idx}`}
-                type="button"
-                onClick={() => {
-                  setCollapsedExercises((prev) => ({ ...prev, [idx]: false }));
-                  exerciseRefs.current[idx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }}
-                className={`shrink-0 h-8 px-3 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 ${
-                  allDone
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
-                    : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] font-medium'
-                }`}
-              >
-                {allDone && <Check className="w-3 h-3" />}
-                <span className="truncate max-w-[130px]">{shortName}</span>
-                <span className="font-mono text-[10px] opacity-75">
-                  {doneCount}/{ex.sets.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Rest Timer Banner */}
       {restRemaining > 0 && (
         <div className="card overflow-hidden border-[var(--accent-border)]">
           <div className="px-4 py-2.5 flex items-center justify-between gap-3 bg-[var(--accent-soft)]">
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-[var(--accent-text)]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">
               <Clock className="w-4 h-4 animate-pulse shrink-0" />
               <span>Rest</span>
               <span className="font-mono text-base font-bold tabular-nums">{restRemaining}s</span>
@@ -828,11 +775,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           const doneSets = ex.sets.filter((s) => s.completed).length;
           const allDone = doneSets === ex.sets.length && ex.sets.length > 0;
           const isCollapsed = !!collapsedExercises[exIdx];
-          const exVolume = Math.round(
-            ex.sets.reduce((acc, s) => (s.completed ? acc + s.weightKg * s.reps : acc), 0)
-          );
+          const hasGif = !!def?.gifUrl && !brokenGifs[ex.exerciseId];
 
-          // Alternative exercises for Swap picker (explicit substitutions first, then same primaryMuscle)
           const swapOptions: Exercise[] = def
             ? [
                 ...def.substitutions
@@ -858,116 +802,114 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
               }`}
             >
               {/* Exercise Header */}
-              <div className="p-4 flex items-start justify-between gap-3">
+              <div className="p-4 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => def && setVisualEx(def)}
-                  className="flex items-center gap-3 min-w-0 text-left group flex-1"
+                  className="shrink-0 relative group"
+                  aria-label={`View ${ex.exerciseName} form GIF`}
                 >
-                  {def?.gifUrl && (
+                  {hasGif ? (
                     <img
                       src={def.gifUrl}
                       alt={ex.exerciseName}
-                      className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
+                      onError={() => setBrokenGifs((prev) => ({ ...prev, [ex.exerciseId]: true }))}
+                      className="w-14 h-14 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5"
                     />
+                  ) : (
+                    <div className="w-14 h-14 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[11px] font-bold text-[var(--text-muted)]">
+                      GIF
+                    </div>
                   )}
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-sm sm:text-base truncate group-hover:text-[var(--accent-text)] transition-colors">
-                        {ex.exerciseName}
-                      </h3>
-                      {allDone && (
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[10px] font-bold">
-                          <Check className="w-3 h-3" /> Done
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
-                      <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
-                      {def && (
-                        <>
-                          <span>·</span>
-                          <span className="font-mono tabular-nums">
-                            {def.repRange[0] === def.repRange[1]
-                              ? `${def.repRange[0]}s`
-                              : `${def.repRange[0]}–${def.repRange[1]} reps`}
-                          </span>
-                          <span>·</span>
-                          <span className="font-mono">{def.restSeconds}s rest</span>
-                        </>
-                      )}
-                      {isCollapsed && exVolume > 0 && (
-                        <>
-                          <span>·</span>
-                          <span className="font-mono text-[var(--text)]">{exVolume.toLocaleString()} kg</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
                 </button>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  {def && (
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setVisualEx(def)}
-                      title="Form guide & muscle map"
-                      className="h-8 px-2.5 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center gap-1"
+                      onClick={() => def && setVisualEx(def)}
+                      className="font-bold text-sm sm:text-base truncate text-left hover:text-[var(--accent-text)] transition-colors"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Form</span>
+                      {ex.exerciseName}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenNotes((prev) => ({ ...prev, [exIdx]: !prev[exIdx] }))
-                    }
-                    title="Exercise notes"
-                    className={`h-8 w-8 rounded-lg border flex items-center justify-center transition-colors ${
-                      ex.notes || openNotes[exIdx]
-                        ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)]'
-                        : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                    }`}
-                    aria-label="Toggle notes"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                  </button>
-                  {swapOptions.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setSwapPickerIdx(swapPickerIdx === exIdx ? null : exIdx)}
-                      title="Swap exercise"
-                      className={`h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1 transition-colors ${
-                        swapPickerIdx === exIdx
-                          ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)]'
-                          : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                      }`}
-                    >
-                      <RefreshCw className="w-3 h-3" />
-                      <span className="hidden sm:inline">Swap</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCollapsedExercises((prev) => ({ ...prev, [exIdx]: !prev[exIdx] }))
-                    }
-                    className="h-8 w-8 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
-                    aria-label={isCollapsed ? 'Expand exercise' : 'Collapse exercise'}
-                  >
-                    {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                  </button>
+                    {allDone && (
+                      <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[10px] font-bold">
+                        <Check className="w-3 h-3" /> Done
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-1.5 mt-0.5">
+                    <span className="text-[var(--accent-text)] font-medium">{ex.primaryMuscle}</span>
+                    {def && (
+                      <>
+                        <span>·</span>
+                        <span className="font-mono tabular-nums">
+                          {def.repRange[0] === def.repRange[1]
+                            ? `${def.repRange[0]}s`
+                            : `${def.repRange[0]}–${def.repRange[1]} reps`}
+                        </span>
+                        <span>·</span>
+                        <span className="font-mono">{def.restSeconds}s rest</span>
+                      </>
+                    )}
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsedExercises((prev) => ({ ...prev, [exIdx]: !prev[exIdx] }))
+                  }
+                  className="h-9 w-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
+                  aria-label={isCollapsed ? 'Expand exercise' : 'Collapse exercise'}
+                >
+                  {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                </button>
               </div>
 
               {!isCollapsed && (
                 <div className="px-4 pb-4 space-y-3">
+                  {/* Action Row: Clear GIF/Form + Swap + Last Session */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {def && (
+                        <button
+                          type="button"
+                          onClick={() => setVisualEx(def)}
+                          className="h-8 px-3 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5"
+                        >
+                          <Play className="w-3 h-3 text-[var(--accent-text)] fill-current" />
+                          GIF &amp; Form
+                        </button>
+                      )}
+                      {swapOptions.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSwapPickerIdx(swapPickerIdx === exIdx ? null : exIdx)}
+                          className={`h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                            swapPickerIdx === exIdx
+                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)]'
+                              : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                          }`}
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          Swap
+                        </button>
+                      )}
+                    </div>
+
+                    {prevSets.length > 0 && (
+                      <div className="text-[11px] font-mono text-[var(--text-muted)]">
+                        Last: {prevSets[0].weightKg}kg × {prevSets[0].reps}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Inline Swap Picker */}
                   {swapPickerIdx === exIdx && swapOptions.length > 0 && (
                     <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)]">
-                        <span>Choose a replacement for {ex.exerciseName}</span>
+                        <span>Replace {ex.exerciseName}</span>
                         <button
                           type="button"
                           onClick={() => setSwapPickerIdx(null)}
@@ -988,7 +930,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                               <img
                                 src={opt.gifUrl}
                                 alt={opt.name}
-                                className="w-8 h-8 rounded-lg object-cover bg-[#F4F5F7] dark:bg-white/95 shrink-0"
+                                className="w-9 h-9 rounded-lg object-cover bg-[#F4F5F7] dark:bg-white/95 shrink-0"
                               />
                             )}
                             <div className="min-w-0">
@@ -1001,17 +943,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     </div>
                   )}
 
-                  {/* Optional Exercise Notes */}
-                  {(openNotes[exIdx] || ex.notes) && (
-                    <input
-                      type="text"
-                      value={ex.notes}
-                      onChange={(e) => updateExerciseNotes(exIdx, e.target.value)}
-                      placeholder="Add cue, seat pin, or grip note..."
-                      className="w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none px-3 py-2 text-xs text-[var(--text)]"
-                    />
-                  )}
-
                   {/* Progression Hint */}
                   {suggestion && (
                     <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] px-3 py-2 text-xs text-[var(--accent-text)] flex items-center gap-2">
@@ -1020,19 +951,16 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     </div>
                   )}
 
-                  {/* Set Table */}
-                  <div className="space-y-1.5">
-                    <div className="grid grid-cols-[40px_1fr_76px_68px_46px_44px] sm:grid-cols-[44px_1fr_88px_80px_52px_48px] gap-1.5 items-center text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+                  {/* Spacious 4-Column Set Table (Fits every mobile screen cleanly) */}
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 items-center text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1.5">
                       <div className="text-center">Set</div>
-                      <div>Prev</div>
                       <div className="text-center">Kg</div>
                       <div className="text-center">Reps</div>
-                      <div className="text-center">RIR</div>
                       <div className="text-center">Done</div>
                     </div>
 
                     {ex.sets.map((st, setIdx) => {
-                      const prevSet = prevSets[setIdx];
                       const workingIdx =
                         ex.sets.slice(0, setIdx + 1).filter((s) => s.type === 'working').length;
                       const setBadgeLabel =
@@ -1047,45 +975,21 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                       return (
                         <div
                           key={st.id}
-                          className={`grid grid-cols-[40px_1fr_76px_68px_46px_44px] sm:grid-cols-[44px_1fr_88px_80px_52px_48px] gap-1.5 items-center rounded-xl px-1.5 py-1.5 transition-colors border ${
+                          className={`grid grid-cols-[44px_1fr_1fr_48px] gap-2 items-center rounded-xl p-1.5 transition-colors border ${
                             st.completed
                               ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
                               : 'bg-[var(--surface-elevated)] border-transparent'
                           }`}
                         >
-                          {/* Set Type Badge (Tap to cycle Working / Warmup / Drop) */}
                           <button
                             type="button"
                             onClick={() => updateSet(exIdx, setIdx, { type: nextSetType(st.type) })}
-                            title="Tap to switch set type (Working / Warmup / Drop)"
-                            className={`h-9 w-9 mx-auto rounded-lg border text-xs font-bold font-mono flex items-center justify-center ${setBadgeClass}`}
+                            title="Tap to switch Working / Warmup / Drop"
+                            className={`h-10 w-10 mx-auto rounded-lg border text-xs font-bold font-mono flex items-center justify-center ${setBadgeClass}`}
                           >
                             {setBadgeLabel}
                           </button>
 
-                          {/* Previous Session Reference (Tap to copy) */}
-                          <button
-                            type="button"
-                            disabled={!prevSet}
-                            onClick={() => {
-                              if (!prevSet) return;
-                              haptic('tap');
-                              updateSet(exIdx, setIdx, {
-                                weightKg: prevSet.weightKg,
-                                reps: prevSet.reps
-                              });
-                            }}
-                            title={prevSet ? 'Tap to copy previous set' : 'No previous set'}
-                            className={`text-left text-xs font-mono tabular-nums truncate px-1 ${
-                              prevSet
-                                ? 'text-[var(--text-muted)] hover:text-[var(--accent-text)] cursor-pointer'
-                                : 'text-[var(--text-muted)]/40 cursor-default'
-                            }`}
-                          >
-                            {prevSet ? `${prevSet.weightKg}×${prevSet.reps}` : '—'}
-                          </button>
-
-                          {/* Weight (Kg) */}
                           <input
                             type="number"
                             inputMode="decimal"
@@ -1099,10 +1003,9 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                               })
                             }
                             aria-label={`Set ${setIdx + 1} weight in kg`}
-                            className="w-full h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none px-2 text-center text-sm font-semibold font-mono tabular-nums text-[var(--text)]"
+                            className="w-full h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none px-2 text-center font-semibold font-mono tabular-nums text-[var(--text)]"
                           />
 
-                          {/* Reps */}
                           <input
                             type="number"
                             inputMode="numeric"
@@ -1115,20 +1018,9 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                               })
                             }
                             aria-label={`Set ${setIdx + 1} reps`}
-                            className="w-full h-9 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none px-2 text-center text-sm font-semibold font-mono tabular-nums text-[var(--text)]"
+                            className="w-full h-10 rounded-lg bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none px-2 text-center font-semibold font-mono tabular-nums text-[var(--text)]"
                           />
 
-                          {/* RIR Tap-to-Cycle */}
-                          <button
-                            type="button"
-                            onClick={() => updateSet(exIdx, setIdx, { rir: nextRir(st.rir) })}
-                            title="Reps in Reserve — tap to cycle"
-                            className="h-9 w-full rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-mono font-semibold tabular-nums text-[var(--text-muted)] hover:text-[var(--text)]"
-                          >
-                            {st.rir}
-                          </button>
-
-                          {/* Complete Check */}
                           <button
                             type="button"
                             onClick={() =>
@@ -1139,7 +1031,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                                 def?.restSeconds ?? 60
                               )
                             }
-                            className={`h-9 w-10 mx-auto rounded-lg flex items-center justify-center transition-colors ${
+                            className={`h-10 w-11 mx-auto rounded-lg flex items-center justify-center transition-colors ${
                               st.completed
                                 ? 'bg-[#C6FF00] text-black shadow-sm'
                                 : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -1153,7 +1045,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     })}
                   </div>
 
-                  {/* Card Footer: Add Set / Remove Last Set */}
+                  {/* Card Footer */}
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
@@ -1166,7 +1058,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => removeSet(exIdx, ex.sets.length - 1)}
-                        title="Remove last set"
                         className="h-9 px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs text-[var(--text-muted)] hover:text-rose-500 inline-flex items-center gap-1 transition-colors"
                         aria-label="Remove last set"
                       >
@@ -1187,7 +1078,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
         onClick={() => setAddExerciseOpen(true)}
         className="w-full h-11 rounded-2xl border border-dashed border-[var(--border)] hover:border-[var(--accent-border)] bg-[var(--surface)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center gap-2 transition-colors"
       >
-        <Plus className="w-4 h-4 text-[var(--accent-text)]" /> Add Exercise to Session
+        <Plus className="w-4 h-4 text-[var(--accent-text)]" /> Add Exercise
       </button>
 
       {/* Add Exercise Modal */}
