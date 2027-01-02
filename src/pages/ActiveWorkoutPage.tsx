@@ -718,93 +718,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
-
-            {menuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-20"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setConfirmCancel(false);
-                  }}
-                  aria-hidden="true"
-                />
-                <div className="absolute right-0 top-11 w-56 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl p-1.5 z-30 space-y-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHiitOpen((v) => !v);
-                    setMenuOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-elevated)] flex items-center justify-between font-medium"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-[var(--accent-text)]" /> Interval Timer
-                  </span>
-                  <span className="text-[10px] text-[var(--text-muted)]">{hiitOpen ? 'On' : 'Off'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWakeLockActive((v) => !v);
-                    setMenuOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-elevated)] flex items-center justify-between font-medium"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Sun className="w-3.5 h-3.5 text-amber-400" /> Keep Screen Awake
-                  </span>
-                  <span className="text-[10px] text-[var(--text-muted)]">{wakeLockActive ? 'On' : 'Off'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddExerciseOpen(true);
-                    setMenuOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--surface-elevated)] flex items-center gap-2 font-medium"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[var(--accent-text)]" /> Add Exercise
-                </button>
-                <div className="border-t border-[var(--border)] my-1" />
-                {!confirmCancel ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmCancel(true)}
-                    className="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-500 dark:text-rose-400 flex items-center gap-2 font-medium"
-                  >
-                    <XCircle className="w-3.5 h-3.5" /> Discard Workout
-                  </button>
-                ) : (
-                  <div className="p-2 rounded-lg bg-rose-500/10 space-y-2">
-                    <div className="text-[11px] font-semibold text-rose-500 dark:text-rose-400">
-                      Discard this session?
-                    </div>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          setConfirmCancel(false);
-                          onUpdateSession(null);
-                        }}
-                        className="flex-1 py-1.5 rounded-lg bg-rose-500 text-white font-semibold text-[11px]"
-                      >
-                        Discard
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmCancel(false)}
-                        className="flex-1 py-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text)] font-medium text-[11px]"
-                      >
-                        Keep
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-              </>
-            )}
           </div>
         </div>
 
@@ -967,6 +880,15 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                           Swap
                         </button>
                       )}
+                      <a
+                        href={`https://www.google.com/search?udm=50&q=${encodeURIComponent(`${ex.exerciseName} proper form tutorial video and cues`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="h-8 px-3 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5"
+                      >
+                        <Sparkles className="w-3 h-3 text-[var(--accent-text)]" />
+                        AI &amp; Videos
+                      </a>
                     </div>
 
                     {prevSets.length > 0 && (
@@ -1246,6 +1168,112 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Workout Options Action Sheet */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:backdrop-blur-sm p-0 sm:p-4"
+          onClick={() => {
+            setMenuOpen(false);
+            setConfirmCancel(false);
+          }}
+        >
+          <div
+            className="w-full max-w-sm rounded-t-2xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-4 shadow-2xl space-y-2 overscroll-contain"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-1">
+              <h3 className="font-bold text-sm">Workout Options</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setConfirmCancel(false);
+                }}
+                className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
+                aria-label="Close options"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setHiitOpen((v) => !v);
+                setMenuOpen(false);
+              }}
+              className="w-full h-11 px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-between text-xs font-semibold"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-[var(--accent-text)]" /> Interval Timer
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)]">{hiitOpen ? 'On' : 'Off'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setWakeLockActive((v) => !v);
+                setMenuOpen(false);
+              }}
+              className="w-full h-11 px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-between text-xs font-semibold"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Sun className="w-4 h-4 text-amber-500 dark:text-amber-400" /> Keep Screen Awake
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)]">{wakeLockActive ? 'On' : 'Off'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAddExerciseOpen(true);
+                setMenuOpen(false);
+              }}
+              className="w-full h-11 px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center gap-2.5 text-xs font-semibold"
+            >
+              <Plus className="w-4 h-4 text-[var(--accent-text)]" /> Add Exercise
+            </button>
+
+            {!confirmCancel ? (
+              <button
+                type="button"
+                onClick={() => setConfirmCancel(true)}
+                className="w-full h-11 px-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 dark:text-rose-400 flex items-center gap-2.5 text-xs font-semibold"
+              >
+                <XCircle className="w-4 h-4" /> Discard Workout
+              </button>
+            ) : (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2.5">
+                <div className="text-xs font-semibold text-rose-500 dark:text-rose-400">
+                  Discard this workout session?
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setConfirmCancel(false);
+                      onUpdateSession(null);
+                    }}
+                    className="flex-1 h-10 rounded-xl bg-rose-500 text-white font-bold text-xs"
+                  >
+                    Discard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmCancel(false)}
+                    className="flex-1 h-10 rounded-xl bg-[var(--surface-elevated)] text-[var(--text)] font-semibold text-xs"
+                  >
+                    Keep
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
