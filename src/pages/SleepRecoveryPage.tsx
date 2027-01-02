@@ -69,7 +69,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
 
         <div className="card p-5">
           <div className="text-xs text-[var(--text-muted)]">Estimated Readiness</div>
-          <div className="text-3xl font-bold tabular-nums mt-1 text-emerald-400">
+          <div className="text-3xl font-bold tabular-nums mt-1 text-[var(--accent-text)]">
             {readiness.score}/100
           </div>
           <div className="text-xs font-semibold mt-1">{readiness.label}</div>
@@ -89,7 +89,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
             <Moon className="w-4 h-4 text-violet-400" /> Sleep Log
           </h2>
           {savedToast && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]">
               <CheckCircle2 className="w-4 h-4" /> Saved
             </span>
           )}

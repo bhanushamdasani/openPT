@@ -290,10 +290,10 @@ export const ProfileSettingsPage: React.FC<Props> = ({
                   type="button"
                   key={eq}
                   onClick={() => toggleEquip(eq)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                  className={`h-9 px-3 rounded-xl text-xs font-medium border transition-colors ${
                     active
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-text)] font-semibold'
+                      : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   {eq}
@@ -309,7 +309,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
             Save Profile
           </button>
           {saved && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]">
               <CheckCircle2 className="w-4 h-4" /> Saved
             </span>
           )}

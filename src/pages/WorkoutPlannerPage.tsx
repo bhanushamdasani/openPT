@@ -494,7 +494,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                   href={src.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="card-elevated p-3 hover:border-emerald-500/40 transition-colors flex items-start justify-between gap-2 text-xs"
+                  className="card-elevated p-3 hover:border-[var(--accent-border)] transition-colors flex items-start justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <div className="font-semibold truncate">{src.authors.split(',')[0]} ({src.year}) — {src.id}</div>

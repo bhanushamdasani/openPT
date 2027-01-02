@@ -254,8 +254,8 @@ export const DietPlannerPage: React.FC<Props> = ({
       </div>
 
       {toast && (
-        <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 text-xs font-semibold text-emerald-300 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4" /> {toast}
+        <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-text)] flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" /> {toast}
         </div>
       )}
 
@@ -294,21 +294,21 @@ export const DietPlannerPage: React.FC<Props> = ({
 
           <div className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
+              <div className="text-xs font-semibold text-[var(--accent-text)] uppercase tracking-wider">
                 {activeDayPlan.dayName} · Unique Daily Menu
               </div>
               <h2 className="text-base font-bold mt-0.5">{activeDayPlan.theme}</h2>
-              <div className="flex flex-wrap gap-2 mt-2 text-xs tabular-nums">
+              <div className="flex flex-wrap gap-2 mt-2.5 text-xs tabular-nums">
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] font-semibold">
                   {dayPlanTotals.kcal} kcal
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold">
                   {dayPlanTotals.protein}g Protein
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)]">
                   {dayPlanTotals.carbs}g C · {dayPlanTotals.fat}g F · {dayPlanTotals.fibre}g Fibre
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-amber-400 font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-amber-600 dark:text-amber-400 font-semibold">
                   ~₹{dayPlanTotals.costINR}
                 </span>
               </div>
@@ -430,7 +430,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                               </div>
                               <div className="text-right shrink-0 font-mono tabular-nums">
                                 <div className="font-semibold text-[var(--text)]">{item.grams}g/ml</div>
-                                <div className="text-[11px] text-emerald-400">{(food.protein * r).toFixed(1)}g P</div>
+                                <div className="text-[11px] text-[var(--accent-text)] font-medium">{(food.protein * r).toFixed(1)}g P</div>
                               </div>
                             </div>
                           );
@@ -452,7 +452,7 @@ export const DietPlannerPage: React.FC<Props> = ({
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               {[
                 { label: 'Calories', val: totals.kcal, max: targets.calorieTarget, unit: 'kcal', color: 'bg-amber-500' },
-                { label: 'Protein', val: totals.protein, max: targets.proteinGrams, unit: 'g', color: 'bg-emerald-500' },
+                { label: 'Protein', val: totals.protein, max: targets.proteinGrams, unit: 'g', color: 'bg-[#84CC16] dark:bg-[#C6FF00]' },
                 { label: 'Carbs', val: totals.carbs, max: targets.carbGrams, unit: 'g', color: 'bg-blue-500' },
                 { label: 'Fat', val: totals.fat, max: targets.fatGrams, unit: 'g', color: 'bg-violet-500' },
                 { label: 'Fibre', val: totals.fibre, max: targets.fibreGrams, unit: 'g', color: 'bg-teal-500' }
@@ -516,7 +516,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                       setGrams(food.servingSize);
                     }}
                     className={`w-full text-left rounded-xl px-3 py-2 text-xs border transition-colors ${selectedFood.id === food.id
-                      ? 'bg-emerald-500/10 border-emerald-500/40'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
                       : 'bg-[var(--surface-elevated)] border-transparent hover:border-[var(--border)]'
                       }`}
                   >
@@ -527,18 +527,19 @@ export const DietPlannerPage: React.FC<Props> = ({
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
+              <div className="flex items-center gap-2.5 pt-2 border-t border-[var(--border)]">
                 <label className="text-xs text-[var(--text-muted)]">Grams:</label>
                 <input
                   type="number"
                   min={1}
                   value={grams}
                   onChange={(e) => setGrams(Math.max(1, Number(e.target.value)))}
-                  className="w-24 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2.5 py-1.5 text-sm tabular-nums"
+                  className="w-24 h-10 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-sm tabular-nums"
                 />
                 <button
+                  type="button"
                   onClick={handleAddSingleFood}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold py-2 text-sm"
+                  className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-sm active:scale-[0.98] transition-all"
                 >
                   <Plus className="w-4 h-4" /> Add
                 </button>

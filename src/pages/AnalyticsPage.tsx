@@ -141,8 +141,8 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
                     fontSize: '12px'
                   }}
                 />
-                <Line type="monotone" dataKey="weightKg" name="Daily Weight (kg)" stroke="#60A5FA" strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="avg7" name="7-Day Avg (kg)" stroke="#10B981" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="weightKg" name="Daily Weight (kg)" stroke="#00B8D9" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="avg7" name="7-Day Avg (kg)" stroke="#84CC16" strokeWidth={2.5} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -160,7 +160,7 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
             <Ruler className="w-4 h-4 text-blue-400" /> Log Weight &amp; Steps
           </h2>
           {saved && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)]">
               <CheckCircle2 className="w-4 h-4" /> Saved
             </span>
           )}
