@@ -319,13 +319,13 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                     {plan.isRecoveryDay ? 'Start Recovery Session' : 'Start Lift'}
                   </button>
                   <a
-                    href={`https://www.google.com/search?udm=50&q=${encodeURIComponent(`${plan.title} workout form tips and video tutorials`)}`}
+                    href={`https://www.google.com/search?q=${encodeURIComponent(`${plan.title} workout form tips and video tutorials`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-10 px-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--accent-border)] text-xs font-semibold text-[var(--text)] inline-flex items-center gap-1.5 shrink-0"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-                    <span>AI &amp; Videos</span>
+                    <span>Guide &amp; Videos</span>
                   </a>
                 </div>
                 {!plan.isRecoveryDay && (
@@ -396,14 +396,14 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             <a
-                              href={`https://www.google.com/search?udm=50&q=${encodeURIComponent(`${ex.name} proper form tutorial video and cues`)}`}
+                              href={`https://www.google.com/search?q=${encodeURIComponent(`${ex.name} proper form tutorial video and cues`)}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title={`Google AI guide & videos for ${ex.name}`}
+                              title={`Google guide & videos for ${ex.name}`}
                               className="h-9 px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent-border)] inline-flex items-center gap-1"
                             >
                               <Sparkles className="w-3 h-3 text-[var(--accent-text)]" />
-                              <span>AI</span>
+                              <span>Guide</span>
                             </a>
                             {subEx && (
                               <button

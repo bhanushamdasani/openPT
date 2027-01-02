@@ -881,13 +881,13 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                         </button>
                       )}
                       <a
-                        href={`https://www.google.com/search?udm=50&q=${encodeURIComponent(`${ex.exerciseName} proper form tutorial video and cues`)}`}
+                        href={`https://www.google.com/search?q=${encodeURIComponent(`${ex.exerciseName} proper form tutorial video and cues`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="h-8 px-3 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent-border)] inline-flex items-center gap-1.5"
                       >
                         <Sparkles className="w-3 h-3 text-[var(--accent-text)]" />
-                        AI &amp; Videos
+                        Guide &amp; Videos
                       </a>
                     </div>
 

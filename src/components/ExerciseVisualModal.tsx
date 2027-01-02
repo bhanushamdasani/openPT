@@ -112,17 +112,17 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
         {/* Quick Google AI Mode & Video Tutorials */}
         <div className="grid grid-cols-2 gap-2.5">
           <a
-            href={`https://www.google.com/search?udm=50&q=${encodeURIComponent(`${exercise.name} proper form setup cues and common mistakes`)}`}
+            href={`https://www.google.com/search?q=${encodeURIComponent(`${exercise.name} proper form setup cues and common mistakes`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="h-11 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-text)] font-bold text-xs px-3 inline-flex items-center justify-center gap-2 hover:brightness-95 transition-all"
           >
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span>Google AI Guide</span>
+            <span>Google Guide</span>
             <ExternalLink className="w-3 h-3 opacity-70 shrink-0" />
           </a>
           <a
-            href={`https://www.google.com/search?tbm=vid&q=${encodeURIComponent(`${exercise.name} proper form tutorial`)}`}
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${exercise.name} proper form tutorial`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="h-11 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-[var(--text)] font-bold text-xs px-3 inline-flex items-center justify-center gap-2 hover:border-[var(--accent-border)] transition-all"
