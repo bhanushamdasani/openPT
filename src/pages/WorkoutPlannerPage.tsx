@@ -38,6 +38,7 @@ function matchesMuscleFilter(ex: Exercise, filter: MuscleFilter): boolean {
 interface Props {
   state: AppState;
   onStartWorkout: (dayIndex: number) => void;
+  onResumeActive?: () => void;
   onSwapExercise: (dayIndex: number, blockId: string, oldId: string, newId: string) => void;
   onResetToSciencePlan: () => void;
 }
@@ -45,6 +46,7 @@ interface Props {
 export const WorkoutPlannerPage: React.FC<Props> = ({
   state,
   onStartWorkout,
+  onResumeActive,
   onSwapExercise,
   onResetToSciencePlan
 }) => {
@@ -136,6 +138,29 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           </button>
         </div>
       </div>
+
+      {state.activeSession && onResumeActive && (
+        <button
+          type="button"
+          onClick={onResumeActive}
+          className="w-full card p-3.5 border-[var(--accent-border)] bg-[var(--accent-soft)] flex items-center justify-between gap-3 text-left hover:brightness-95 transition-all"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#C6FF00] animate-pulse shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                Workout in Progress
+              </div>
+              <div className="text-sm font-bold truncate text-[var(--text)]">
+                {state.activeSession.title}
+              </div>
+            </div>
+          </div>
+          <span className="h-9 px-3.5 rounded-xl bg-[#C6FF00] text-black text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+            <Play className="w-3.5 h-3.5 fill-current" /> Resume
+          </span>
+        </button>
+      )}
 
       {viewTab === 'library' && (
         <div className="space-y-4">

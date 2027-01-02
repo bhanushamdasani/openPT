@@ -213,6 +213,7 @@ export const DashboardPage: React.FC<Props> = ({
         <div className="lg:col-span-5 space-y-4 sm:space-y-5">
           <HeroActionCard
             task={upNextTask}
+            hasActiveSession={!!state.activeSession}
             onQuickLog={handleQuickLog}
             onSnooze={handleSnooze}
           />

@@ -5,11 +5,12 @@ import { haptic } from '../../utils/haptics';
 
 interface Props {
   task: WakeSyncedTask | undefined;
+  hasActiveSession?: boolean;
   onQuickLog: (task: WakeSyncedTask) => void;
   onSnooze: () => void;
 }
 
-export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) => {
+export const HeroActionCard: React.FC<Props> = ({ task, hasActiveSession, onQuickLog, onSnooze }) => {
   if (!task) {
     return (
       <div className="card-glass p-6 text-center space-y-1.5">
@@ -25,7 +26,9 @@ export const HeroActionCard: React.FC<Props> = ({ task, onQuickLog, onSnooze }) 
     task.kind === 'meal'
       ? `Log ${task.mealSlot ?? 'Meal'}`
       : task.kind === 'workout'
-      ? 'Start Lift'
+      ? hasActiveSession
+        ? 'Resume Lift'
+        : 'Start Lift'
       : 'Mark Done';
 
   return (

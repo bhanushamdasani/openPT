@@ -571,7 +571,7 @@ export function App() {
                 <button
                   key={t.id}
                   onClick={() => navigate(t.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
                     active
                       ? 'bg-[#C6FF00] text-black'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -579,6 +579,14 @@ export function App() {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{t.label}</span>
+                  {t.id === 'workout-planner' && state.activeSession && (
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        active ? 'bg-black animate-pulse' : 'bg-[#C6FF00] animate-pulse'
+                      }`}
+                      title="Active workout in progress"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -680,6 +688,7 @@ export function App() {
             <WorkoutPlannerPage
               state={state}
               onStartWorkout={handleStartWorkout}
+              onResumeActive={() => navigate('active-workout')}
               onSwapExercise={handleSwapExercise}
               onResetToSciencePlan={() =>
                 updateState((prev) => ({
@@ -774,8 +783,11 @@ export function App() {
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
               }`}
             >
-              <span className={`px-3 py-0.5 rounded-full transition-colors ${active ? 'bg-[var(--accent-soft)]' : ''}`}>
+              <span className={`relative px-3 py-0.5 rounded-full transition-colors ${active ? 'bg-[var(--accent-soft)]' : ''}`}>
                 <Icon className="w-[18px] h-[18px]" />
+                {t.id === 'workout-planner' && state.activeSession && (
+                  <span className="absolute top-0 right-1.5 w-2 h-2 rounded-full bg-[#C6FF00] animate-pulse" />
+                )}
               </span>
               <span>{t.label}</span>
             </button>

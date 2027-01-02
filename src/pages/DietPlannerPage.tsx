@@ -598,44 +598,45 @@ export const DietPlannerPage: React.FC<Props> = ({
               className="w-full rounded-xl bg-[var(--surface)] border border-[var(--border)] pl-9 pr-3 py-2.5 text-sm"
             />
           </div>
-          <div className="overflow-x-auto card">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[var(--border)] text-[var(--text-muted)] uppercase">
-                <tr>
-                  <th className="p-3">Food</th>
-                  <th className="p-3">State</th>
-                  <th className="p-3">Serving</th>
-                  <th className="p-3">kcal</th>
-                  <th className="p-3">Protein</th>
-                  <th className="p-3">Fibre</th>
-                  <th className="p-3 text-right">Google AI</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)] tabular-nums">
-                {filteredFoods.map((f) => (
-                  <tr key={f.id} className="hover:bg-[var(--surface-elevated)]/50">
-                    <td className="p-3 font-semibold">{f.name}</td>
-                    <td className="p-3">
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${f.state === 'raw_dry' ? 'bg-blue-500/15 text-blue-400' : 'bg-amber-500/15 text-amber-400'}`}>
-                        {f.state === 'raw_dry' ? 'Raw/Dry' : 'Cooked'}
-                      </span>
-                    </td>
-                    <td className="p-3">{f.servingSize}{f.servingUnit}</td>
-                    <td className="p-3 font-semibold">{f.kcal}</td>
-                    <td className="p-3 text-emerald-400 font-semibold">{f.protein}g</td>
-                    <td className="p-3">{f.fibre}g</td>
-                    <td className="p-3 text-right">
-                      <button
-                        onClick={() => openRecipeAndCalorieSearch(`${f.name} nutrition calories protein weight loss benefits`)}
-                        className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline font-medium"
-                      >
-                        Search <ExternalLink className="w-3 h-3" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {filteredFoods.map((f) => (
+              <div
+                key={f.id}
+                className="card p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm truncate">{f.name}</span>
+                    <span
+                      className={`shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                        f.state === 'raw_dry'
+                          ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {f.state === 'raw_dry' ? 'Raw/Dry' : 'Cooked'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-[var(--text-muted)] font-mono tabular-nums flex flex-wrap items-center gap-x-2">
+                    <span>{f.servingSize}{f.servingUnit}</span>
+                    <span>·</span>
+                    <span className="text-[var(--text)] font-semibold">{f.kcal} kcal</span>
+                    <span>·</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{f.protein}g P</span>
+                    <span>·</span>
+                    <span>{f.fibre}g Fibre</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openRecipeAndCalorieSearch(`${f.name} nutrition calories protein weight loss benefits`)}
+                  className="h-9 px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--accent-border)] text-xs font-semibold text-[var(--text)] inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <span>Guide</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--accent-text)]" />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       )}
