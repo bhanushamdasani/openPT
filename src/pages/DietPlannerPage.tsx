@@ -473,7 +473,7 @@ export const DietPlannerPage: React.FC<Props> = ({
               <div className="flex items-center gap-2">
                 <Droplets className="w-4 h-4 text-cyan-400" />
                 <span>Water: <strong className="tabular-nums">{dayLog.waterLiters.toFixed(2)} L</strong> / {targets.waterLiters} L</span>
-                <button onClick={() => onAddWater(today, 0.25)} className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-semibold">
+                <button type="button" onClick={() => onAddWater(today, 0.25)} className="h-8 px-3 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 font-semibold">
                   +250ml
                 </button>
               </div>
@@ -487,9 +487,10 @@ export const DietPlannerPage: React.FC<Props> = ({
               <div className="flex gap-1.5 flex-wrap">
                 {SLOTS.map((s) => (
                   <button
+                    type="button"
                     key={s}
                     onClick={() => setActiveSlot(s)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium ${activeSlot === s ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                    className={`h-9 px-3 rounded-xl text-xs font-medium transition-colors ${activeSlot === s ? 'bg-[#C6FF00] text-black font-bold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                   >
                     {s}
@@ -569,8 +570,8 @@ export const DietPlannerPage: React.FC<Props> = ({
                                 {item.grams}g · {item.kcal} kcal · {item.protein}g P
                               </div>
                             </div>
-                            <button onClick={() => onRemoveFoodFromSlot(today, slot, item.id)} className="p-1 text-[var(--text-muted)] hover:text-rose-400">
-                              <Trash2 className="w-3.5 h-3.5" />
+                            <button type="button" onClick={() => onRemoveFoodFromSlot(today, slot, item.id)} aria-label={`Remove ${item.name}`} className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-rose-500 shrink-0">
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         ))}

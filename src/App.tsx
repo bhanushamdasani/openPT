@@ -695,6 +695,7 @@ export function App() {
               onUpdateSession={(s) => updateState((prev) => ({ ...prev, activeSession: s }))}
               onCompleteSession={handleCompleteWorkout}
               onStartToday={() => handleStartWorkout((new Date().getDay() + 6) % 7)}
+              onDone={() => navigate('dashboard')}
             />
           )}
           {page === 'diet-planner' && (

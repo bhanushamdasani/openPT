@@ -19,10 +19,15 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
     if (!exercise) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [exercise]);
+  }, [exercise, onClose]);
 
   if (!exercise) return null;
 
@@ -56,8 +61,9 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]"
+            className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] shrink-0"
             aria-label="Close guide"
           >
             <X className="w-4 h-4" />
@@ -106,15 +112,15 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
         {/* Minimal 3-Step How To Do It */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="rounded-xl bg-[var(--surface-elevated)] p-3 space-y-1">
-            <div className="font-semibold text-emerald-400">1. Setup</div>
+            <div className="font-semibold text-emerald-600 dark:text-emerald-400">1. Setup</div>
             <p className="text-[var(--text-muted)] leading-relaxed">{exercise.setup}</p>
           </div>
           <div className="rounded-xl bg-[var(--surface-elevated)] p-3 space-y-1">
-            <div className="font-semibold text-blue-400">2. Movement</div>
+            <div className="font-semibold text-blue-600 dark:text-blue-400">2. Movement</div>
             <p className="text-[var(--text-muted)] leading-relaxed">{exercise.movement}</p>
           </div>
           <div className="rounded-xl bg-[var(--surface-elevated)] p-3 space-y-1">
-            <div className="font-semibold text-violet-400">3. Breathing &amp; ROM</div>
+            <div className="font-semibold text-violet-600 dark:text-violet-400">3. Breathing &amp; ROM</div>
             <p className="text-[var(--text-muted)] leading-relaxed">{exercise.breathing} {exercise.rangeOfMotion}</p>
           </div>
         </div>
@@ -122,9 +128,9 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
         {/* Mistakes */}
         <div className="space-y-2 text-xs">
           <div className="flex items-start gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <strong className="text-amber-300">Avoid: </strong>
+              <strong className="text-amber-700 dark:text-amber-300">Avoid: </strong>
               <span className="text-[var(--text-muted)]">{exercise.commonMistakes.join(' • ')}</span>
             </div>
           </div>

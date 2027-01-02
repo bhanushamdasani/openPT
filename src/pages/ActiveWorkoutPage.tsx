@@ -31,6 +31,7 @@ interface Props {
   onUpdateSession: (session: WorkoutSession | null) => void;
   onCompleteSession: (session: WorkoutSession) => void;
   onStartToday: () => void;
+  onDone?: () => void;
 }
 
 const EXERCISE_BY_ID = new Map<string, Exercise>(EXERCISES.map((e) => [e.id, e]));
@@ -252,7 +253,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   state,
   onUpdateSession,
   onCompleteSession,
-  onStartToday
+  onStartToday,
+  onDone
 }) => {
   const session = state.activeSession;
   const [restEndAt, setRestEndAt] = useState<number | null>(null);
@@ -283,15 +285,33 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     setCatalogLimit(24);
   }, [exerciseSearch, muscleFilter]);
 
-  // Lock body scroll when Add Exercise sheet is open
+  // Lock body scroll & Escape key for Add Exercise sheet, menu, and swap picker
   useEffect(() => {
-    if (!addExerciseOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
+    if (!addExerciseOpen && !menuOpen && swapPickerIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (addExerciseOpen) setAddExerciseOpen(false);
+        else if (menuOpen) {
+          setMenuOpen(false);
+          setConfirmCancel(false);
+        } else if (swapPickerIdx !== null) {
+          setSwapPickerIdx(null);
+        }
+      }
     };
-  }, [addExerciseOpen]);
+    window.addEventListener('keydown', onKey);
+    let prevOverflow: string | null = null;
+    if (addExerciseOpen) {
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (prevOverflow !== null) {
+        document.body.style.overflow = prevOverflow;
+      }
+    };
+  }, [addExerciseOpen, menuOpen, swapPickerIdx]);
 
   // Screen Wake Lock lifecycle
   useEffect(() => {
@@ -400,7 +420,10 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
         <button
           type="button"
-          onClick={() => setSummarySession(null)}
+          onClick={() => {
+            setSummarySession(null);
+            onDone?.();
+          }}
           className="w-full h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold text-sm active:scale-[0.98] transition-all"
         >
           Done
@@ -697,7 +720,16 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-11 w-56 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl p-1.5 z-30 space-y-1 text-xs">
+              <>
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setConfirmCancel(false);
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="absolute right-0 top-11 w-56 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl p-1.5 z-30 space-y-1 text-xs">
                 <button
                   type="button"
                   onClick={() => {
@@ -771,6 +803,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   </div>
                 )}
               </div>
+              </>
             )}
           </div>
         </div>
@@ -951,7 +984,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setSwapPickerIdx(null)}
-                          className="text-[var(--text-muted)] hover:text-[var(--text)]"
+                          aria-label="Close swap picker"
+                          className="w-8 h-8 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1136,7 +1170,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setAddExerciseOpen(false)}
-                className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />

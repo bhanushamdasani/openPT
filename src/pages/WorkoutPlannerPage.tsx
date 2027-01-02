@@ -304,7 +304,13 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                   </button>
 
                   {planMenuOpen && (
-                    <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] shadow-xl py-1 z-20 text-xs">
+                    <>
+                      <div
+                        className="fixed inset-0 z-10"
+                        onClick={() => setPlanMenuOpen(false)}
+                        aria-hidden="true"
+                      />
+                      <div className="absolute right-0 mt-1.5 w-48 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] shadow-xl py-1 z-20 text-xs">
                       {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
                         <button
                           type="button"
@@ -330,7 +336,8 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span>{syncedToast ? 'Plan Synced' : 'Reset to Default Plan'}</span>
                       </button>
-                    </div>
+                      </div>
+                    </>
                   )}
                 </div>
               </div>

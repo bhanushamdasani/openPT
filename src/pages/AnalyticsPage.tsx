@@ -134,8 +134,9 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
                 <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#94A3B8' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#111827',
-                    borderColor: '#1F2937',
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--text)',
                     borderRadius: '12px',
                     fontSize: '12px'
                   }}
@@ -210,7 +211,7 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
           </div>
         )}
 
-        <button type="submit" className="h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm active:scale-[0.98] transition-all">
+        <button type="submit" className="w-full sm:w-auto h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-6 text-sm active:scale-[0.98] transition-all">
           Save
         </button>
       </form>

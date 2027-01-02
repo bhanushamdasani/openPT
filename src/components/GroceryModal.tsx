@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FoodItem } from '../types';
 import { WEEKLY_DIET_PLAN } from '../data/weeklyDietPlan';
 import { haptic } from '../utils/haptics';
@@ -146,6 +146,20 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
     };
   }, [days, selectedDay, allFoods]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const checkedCount = Object.values(checked).filter(Boolean).length;
@@ -224,12 +238,17 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
               <button
                 type="button"
                 onClick={clearChecked}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="h-9 px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
               >
                 Clear
               </button>
             )}
-            <button onClick={onClose} className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close grocery list"
+              className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>

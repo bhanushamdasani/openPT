@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Droplets, Sunrise, X } from 'lucide-react';
 import { haptic } from '../../utils/haptics';
 
@@ -19,6 +19,20 @@ export const WakeWaterStrip: React.FC<Props> = ({
 }) => {
   const [wakeModalOpen, setWakeModalOpen] = useState(false);
   const [wakeInput, setWakeInput] = useState(wakeTime);
+
+  useEffect(() => {
+    if (!wakeModalOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWakeModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [wakeModalOpen]);
 
   const waterPct = Math.min(100, Math.round((waterLiters / Math.max(0.5, waterTarget)) * 100));
 
@@ -71,8 +85,8 @@ export const WakeWaterStrip: React.FC<Props> = ({
             aria-hidden="true"
           />
           <div
-            className="absolute inset-x-0 bottom-0 h-0.5 bg-[#00F0FF]/50 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
-            style={{ transform: `translateY(-${Math.max(0, waterPct)}px)`, opacity: waterPct > 0 ? 0.6 : 0 }}
+            className="absolute inset-x-0 h-0.5 bg-[#00F0FF]/50 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+            style={{ bottom: `${waterPct}%`, opacity: waterPct > 0 ? 0.6 : 0 }}
             aria-hidden="true"
           />
 
@@ -96,7 +110,7 @@ export const WakeWaterStrip: React.FC<Props> = ({
                   haptic('tap');
                   onAddWater(0.25);
                 }}
-                className="flex-1 h-7 rounded-lg bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-[11px] font-mono font-semibold hover:border-[#00F0FF]/50 active:scale-95 transition-all"
+                className="flex-1 h-9 rounded-xl bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-xs font-mono font-semibold hover:border-[#00F0FF]/50 active:scale-95 transition-all"
               >
                 +250
               </button>
@@ -106,7 +120,7 @@ export const WakeWaterStrip: React.FC<Props> = ({
                   haptic('tap');
                   onAddWater(0.5);
                 }}
-                className="flex-1 h-7 rounded-lg bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-[11px] font-mono font-semibold hover:border-[#00F0FF]/50 active:scale-95 transition-all"
+                className="flex-1 h-9 rounded-xl bg-[var(--surface-elevated)]/90 border border-[var(--border)] text-xs font-mono font-semibold hover:border-[#00F0FF]/50 active:scale-95 transition-all"
               >
                 +500
               </button>
@@ -133,7 +147,7 @@ export const WakeWaterStrip: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setWakeModalOpen(false)}
-                className="p-1.5 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="w-9 h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />

@@ -79,6 +79,8 @@ export const ProfileSettingsPage: React.FC<Props> = ({
     reader.readAsText(file);
   };
 
+  const [confirmReset, setConfirmReset] = useState(false);
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -91,17 +93,38 @@ export const ProfileSettingsPage: React.FC<Props> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Reset / Setup
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 p-1">
+              <button
+                type="button"
+                onClick={onRerunOnboarding}
+                className="h-8 px-3 rounded-lg bg-rose-500 text-white text-xs font-bold"
+              >
+                Confirm Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="h-8 px-2.5 rounded-lg bg-[var(--surface)] text-xs font-medium text-[var(--text)]"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
           <button
-            onClick={onRerunOnboarding}
-            className="h-10 inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset / Setup
-          </button>
-          <button
+            type="button"
             onClick={onToggleTheme}
             className="h-10 inline-flex items-center gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-4 text-xs sm:text-sm font-medium"
           >
-            {state.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-400" />}
+            {state.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-500" />}
             {state.theme === 'dark' ? 'Light' : 'Dark'}
           </button>
         </div>
@@ -144,30 +167,49 @@ export const ProfileSettingsPage: React.FC<Props> = ({
         </div>
 
         {/* Sex & Training Mode */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <label className="text-[var(--text-muted)]">
-            Sex (BMR &amp; Nutrition)
-            <select
-              value={form.sex}
-              onChange={(e) => setForm({ ...form, sex: e.target.value as 'male' | 'female' })}
-              className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)]"
-            >
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-            </select>
-          </label>
-          <label className="text-[var(--text-muted)]">
-            Training Mode (Auto-Updates Workout Plan)
-            <select
-              value={form.trainingMode}
-              onChange={(e) => setForm({ ...form, trainingMode: e.target.value as TrainingMode })}
-              className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)]"
-            >
-              <option value="gym">Commercial Gym</option>
-              <option value="home">Home Workout</option>
-              <option value="mix">Hybrid (Gym + Home Mix)</option>
-            </select>
-          </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div className="space-y-1.5">
+            <div className="text-[var(--text-muted)] font-medium">Sex (BMR &amp; Nutrition)</div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]">
+              {(['male', 'female'] as const).map((sx) => (
+                <button
+                  key={sx}
+                  type="button"
+                  onClick={() => setForm({ ...form, sex: sx })}
+                  className={`h-9 rounded-lg text-xs font-bold capitalize transition-colors ${
+                    form.sex === sx
+                      ? 'bg-[#C6FF00] text-black'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {sx}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-[var(--text-muted)] font-medium">Training Mode (Auto-Updates Plan)</div>
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]">
+              {([
+                { id: 'gym', label: 'Gym' },
+                { id: 'home', label: 'Home' },
+                { id: 'mix', label: 'Hybrid' }
+              ] as const).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setForm({ ...form, trainingMode: mode.id as TrainingMode })}
+                  className={`h-9 rounded-lg text-xs font-bold transition-colors ${
+                    form.trainingMode === mode.id
+                      ? 'bg-[#C6FF00] text-black'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {(form.trainingMode === 'home' || form.trainingMode === 'mix') && (

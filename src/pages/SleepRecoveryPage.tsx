@@ -135,32 +135,96 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <label className="text-xs font-medium text-[var(--text-muted)]">
-            Sleep Quality (1–5): <strong className="text-[var(--text)]">{form.sleepQuality}</strong>
-            <input type="range" min={1} max={5} value={form.sleepQuality} onChange={(e) => setForm({ ...form, sleepQuality: Number(e.target.value) })} className="w-full mt-2 accent-violet-500" />
-          </label>
-          <label className="text-xs font-medium text-[var(--text-muted)]">
-            Energy on Waking (1–5): <strong className="text-[var(--text)]">{form.energyOnWaking}</strong>
-            <input type="range" min={1} max={5} value={form.energyOnWaking} onChange={(e) => setForm({ ...form, energyOnWaking: Number(e.target.value) })} className="w-full mt-2 accent-emerald-500" />
-          </label>
-          <label className="text-xs font-medium text-[var(--text-muted)]">
-            Muscle Soreness (1=Fresh, 5=Very Sore): <strong className="text-[var(--text)]">{form.muscleSoreness}</strong>
-            <input type="range" min={1} max={5} value={form.muscleSoreness} onChange={(e) => setForm({ ...form, muscleSoreness: Number(e.target.value) })} className="w-full mt-2 accent-amber-500" />
-          </label>
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Sleep Quality: <strong className="text-[var(--text)]">{form.sleepQuality}/5</strong>
+            </div>
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setForm({ ...form, sleepQuality: n })}
+                  className={`h-9 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    form.sleepQuality === n
+                      ? 'bg-[#C6FF00] text-black'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Energy on Waking: <strong className="text-[var(--text)]">{form.energyOnWaking}/5</strong>
+            </div>
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setForm({ ...form, energyOnWaking: n })}
+                  className={`h-9 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    form.energyOnWaking === n
+                      ? 'bg-[#C6FF00] text-black'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Soreness (1=Fresh): <strong className="text-[var(--text)]">{form.muscleSoreness}/5</strong>
+            </div>
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)]">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setForm({ ...form, muscleSoreness: n })}
+                  className={`h-9 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    form.muscleSoreness === n
+                      ? 'bg-[#C6FF00] text-black'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <label className="flex items-center gap-2.5 text-xs font-medium cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.caffeineCutoffMet}
-            onChange={(e) => setForm({ ...form, caffeineCutoffMet: e.target.checked })}
-            className="accent-emerald-500"
-          />
-          <Coffee className="w-4 h-4 text-amber-400" />
-          Avoided caffeine after {dynSchedule.caffeineCutoff} (Target Bedtime: {dynSchedule.bedtime} · Drake et al., 2013)
-        </label>
+        <button
+          type="button"
+          onClick={() => setForm({ ...form, caffeineCutoffMet: !form.caffeineCutoffMet })}
+          role="switch"
+          aria-checked={form.caffeineCutoffMet}
+          className="w-full flex items-center justify-between gap-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3.5 py-2.5 text-left text-xs font-medium"
+        >
+          <span className="flex items-center gap-2 text-[var(--text)]">
+            <Coffee className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
+            <span>Avoided caffeine after {dynSchedule.caffeineCutoff} (Bedtime: {dynSchedule.bedtime})</span>
+          </span>
+          <span
+            className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
+              form.caffeineCutoffMet ? 'bg-[#C6FF00]' : 'bg-[var(--surface-muted)]'
+            }`}
+          >
+            <span
+              className={`block w-5 h-5 rounded-full bg-black/85 dark:bg-black transition-transform ${
+                form.caffeineCutoffMet ? 'translate-x-4' : 'translate-x-0 bg-white'
+              }`}
+            />
+          </span>
+        </button>
 
-        <button type="submit" className="h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-5 text-sm active:scale-[0.98] transition-all">
+        <button type="submit" className="w-full sm:w-auto h-11 rounded-xl bg-[#C6FF00] hover:brightness-95 text-black font-bold px-6 text-sm active:scale-[0.98] transition-all">
           Save Sleep Log
         </button>
       </form>
