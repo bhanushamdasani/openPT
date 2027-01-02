@@ -15,15 +15,24 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
     setGifError(false);
   }, [exercise?.id]);
 
+  React.useEffect(() => {
+    if (!exercise) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [exercise]);
+
   if (!exercise) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:backdrop-blur-sm p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-t-2xl rounded-b-none sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto"
+        className="w-full max-w-2xl rounded-t-2xl rounded-b-none sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl space-y-5 max-h-[88dvh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
@@ -63,6 +72,7 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
                 <img
                   src={exercise.gifUrl}
                   alt={exercise.name}
+                  decoding="async"
                   onError={() => setGifError(true)}
                   className="max-h-48 object-contain rounded-lg"
                 />

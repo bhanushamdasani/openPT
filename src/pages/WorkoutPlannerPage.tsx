@@ -55,9 +55,14 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [viewTab, setViewTab] = useState<'plan' | 'library'>('plan');
   const [muscleFilter, setMuscleFilter] = useState<MuscleFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [libraryLimit, setLibraryLimit] = useState(24);
   const [collapsedBlocks, setCollapsedBlocks] = useState<Record<string, boolean>>({});
   const [planMenuOpen, setPlanMenuOpen] = useState(false);
   const dayStripRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setLibraryLimit(24);
+  }, [muscleFilter, searchQuery]);
 
   const filteredExercises = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -166,7 +171,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            {filteredExercises.map((ex) => (
+            {filteredExercises.slice(0, libraryLimit).map((ex) => (
               <button
                 type="button"
                 key={ex.id}
@@ -178,6 +183,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                     src={ex.gifUrl}
                     alt={ex.name}
                     loading="lazy"
+                    decoding="async"
                     className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5 shrink-0"
                   />
                 )}
@@ -196,6 +202,16 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
               </button>
             ))}
           </div>
+
+          {filteredExercises.length > libraryLimit && (
+            <button
+              type="button"
+              onClick={() => setLibraryLimit((n) => n + 24)}
+              className="w-full h-10 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+            >
+              Show more ({filteredExercises.length - libraryLimit} remaining)
+            </button>
+          )}
 
           {filteredExercises.length === 0 && (
             <div className="card p-8 text-center text-xs text-[var(--text-muted)]">

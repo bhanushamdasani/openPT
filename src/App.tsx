@@ -544,7 +544,7 @@ export function App() {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
       {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/95 md:bg-[var(--bg)]/85 md:backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 shrink-0">
             {page !== 'dashboard' && (
@@ -761,7 +761,7 @@ export function App() {
       </main>
 
       {/* Mobile 5 Core Tabs */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex items-center justify-around pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-2">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] flex items-center justify-around pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] px-2">
         {CORE_TABS.map((t) => {
           const Icon = t.icon;
           const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;

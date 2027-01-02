@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Exercise, LoggedExercise, LoggedSet, MuscleGroup, WorkoutSession } from '../types';
 import { EXERCISES } from '../data/exercises';
 import { calculateReadiness, elapsedSeconds, getProgressionSuggestion } from '../utils/calculations';
@@ -33,6 +33,7 @@ interface Props {
   onStartToday: () => void;
 }
 
+const EXERCISE_BY_ID = new Map<string, Exercise>(EXERCISES.map((e) => [e.id, e]));
 const SET_TYPE_CYCLE: LoggedSet['type'][] = ['working', 'warmup', 'drop'];
 
 function nextSetType(current: LoggedSet['type']): LoggedSet['type'] {
@@ -40,70 +41,115 @@ function nextSetType(current: LoggedSet['type']): LoggedSet['type'] {
   return SET_TYPE_CYCLE[(idx + 1) % SET_TYPE_CYCLE.length];
 }
 
-export const ActiveWorkoutPage: React.FC<Props> = ({
-  state,
-  onUpdateSession,
-  onCompleteSession,
-  onStartToday
-}) => {
-  const session = state.activeSession;
-  const [restEndAt, setRestEndAt] = useState<number | null>(null);
-  const [restTotalSec, setRestTotalSec] = useState<number>(60);
+const WorkoutElapsedClock: React.FC<{ session: WorkoutSession }> = memo(({ session }) => {
+  const [liveElapsed, setLiveElapsed] = useState<number>(() => elapsedSeconds(session));
+
+  useEffect(() => {
+    const sync = () => setLiveElapsed(elapsedSeconds(session));
+    sync();
+    if (session.status !== 'active') return;
+    const interval = setInterval(sync, 1000);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [session.id, session.status, session.startedAt, session.pausedAt, session.pausedMs]);
+
+  const mins = Math.floor(liveElapsed / 60);
+  const secs = liveElapsed % 60;
+  return (
+    <div className="text-xs sm:text-sm font-bold font-mono">
+      {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
+    </div>
+  );
+});
+
+const RestTimerBanner: React.FC<{
+  restEndAt: number | null;
+  restTotalSec: number;
+  onAdjust: (deltaSec: number) => void;
+  onSkip: () => void;
+}> = memo(({ restEndAt, restTotalSec, onAdjust, onSkip }) => {
   const [restRemaining, setRestRemaining] = useState<number>(0);
-  const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
-  const [visualEx, setVisualEx] = useState<Exercise | null>(null);
-  const [celebration, setCelebration] = useState<{ title: string; subtitle: string } | null>(null);
 
-  const [wakeLockActive, setWakeLockActive] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmCancel, setConfirmCancel] = useState(false);
-  const [collapsedExercises, setCollapsedExercises] = useState<Record<number, boolean>>({});
-  const [swapPickerIdx, setSwapPickerIdx] = useState<number | null>(null);
-  const [addExerciseOpen, setAddExerciseOpen] = useState(false);
-  const [exerciseSearch, setExerciseSearch] = useState('');
-  const [muscleFilter, setMuscleFilter] = useState<'All' | MuscleGroup>('All');
-  const [brokenGifs, setBrokenGifs] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (!restEndAt) {
+      setRestRemaining(0);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
+      setRestRemaining(left);
+      if (left <= 0) {
+        haptic('success');
+        playTimerChime('rest_done');
+        onSkip();
+      }
+    };
+    tick();
+    const t = setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [restEndAt, onSkip]);
 
-  // Built-in HIIT Interval Timer
-  const [hiitOpen, setHiitOpen] = useState(false);
+  if (restRemaining <= 0) return null;
+  const restPct = restTotalSec > 0 ? Math.min(100, Math.round((restRemaining / restTotalSec) * 100)) : 0;
+
+  return (
+    <div className="card overflow-hidden border-[var(--accent-border)]">
+      <div className="px-4 py-2.5 flex items-center justify-between gap-3 bg-[var(--accent-soft)]">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">
+          <Clock className="w-4 h-4 animate-pulse shrink-0" />
+          <span>Rest</span>
+          <span className="font-mono text-base font-bold tabular-nums">{restRemaining}s</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onAdjust(-15)}
+            className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]"
+          >
+            -15s
+          </button>
+          <button
+            type="button"
+            onClick={() => onAdjust(15)}
+            className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]"
+          >
+            +15s
+          </button>
+          <button
+            type="button"
+            onClick={onSkip}
+            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#C6FF00] text-black"
+          >
+            Skip
+          </button>
+        </div>
+      </div>
+      <div className="h-1 w-full bg-[var(--surface-elevated)]">
+        <div
+          className="h-full bg-[#C6FF00] transition-all duration-300"
+          style={{ width: `${restPct}%` }}
+        />
+      </div>
+    </div>
+  );
+});
+
+const HiitTimerCard: React.FC = memo(() => {
   const [hiitWorkSec, setHiitWorkSec] = useState(30);
   const [hiitRestSec, setHiitRestSec] = useState(60);
-  const [hiitRounds, setHiitRounds] = useState(8);
+  const [hiitRounds] = useState(8);
   const [hiitCurrentRound, setHiitCurrentRound] = useState(1);
   const [hiitPhase, setHiitPhase] = useState<'work' | 'recover'>('work');
   const [hiitSecondsLeft, setHiitSecondsLeft] = useState(30);
   const [hiitRunning, setHiitRunning] = useState(false);
 
-  const exerciseRefs = useRef<Record<number, HTMLDivElement | null>>({});
-
-  const todaySleep = state.sleepLogs[getTodayISO()];
-  const readiness = calculateReadiness(todaySleep);
-
-  // Screen Wake Lock lifecycle
-  useEffect(() => {
-    let sentinel: WakeLockSentinel | null = null;
-    const requestLock = async () => {
-      if (!wakeLockActive || !('wakeLock' in navigator)) return;
-      try {
-        sentinel = await navigator.wakeLock.request('screen');
-      } catch {
-        // Ignore if battery saver blocks wake lock
-      }
-    };
-    const onVis = () => {
-      if (document.visibilityState === 'visible' && wakeLockActive) requestLock();
-    };
-    if (wakeLockActive) {
-      requestLock();
-      document.addEventListener('visibilitychange', onVis);
-    }
-    return () => {
-      document.removeEventListener('visibilitychange', onVis);
-      sentinel?.release().catch(() => {});
-    };
-  }, [wakeLockActive]);
-
-  // HIIT interval tick
   useEffect(() => {
     if (!hiitRunning) return;
     const t = setInterval(() => {
@@ -131,50 +177,145 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     return () => clearInterval(t);
   }, [hiitRunning, hiitPhase, hiitCurrentRound, hiitRounds, hiitWorkSec, hiitRestSec]);
 
-  const [liveElapsed, setLiveElapsed] = useState<number>(() =>
-    session ? elapsedSeconds(session) : 0
+  return (
+    <div className="card p-4 space-y-3 border-[var(--accent-border)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
+          Interval Timer · Round {hiitCurrentRound}/{hiitRounds}
+        </div>
+        <div className="flex gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setHiitRunning(false);
+              setHiitWorkSec(30);
+              setHiitRestSec(60);
+              setHiitCurrentRound(1);
+              setHiitPhase('work');
+              setHiitSecondsLeft(30);
+            }}
+            className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
+          >
+            30s / 60s
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setHiitRunning(false);
+              setHiitWorkSec(60);
+              setHiitRestSec(60);
+              setHiitCurrentRound(1);
+              setHiitPhase('work');
+              setHiitSecondsLeft(60);
+            }}
+            className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
+          >
+            60s / 60s
+          </button>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <div className={`text-xs font-bold uppercase ${hiitPhase === 'work' ? 'text-[var(--accent-text)]' : 'text-sky-500 dark:text-sky-400'}`}>
+            {hiitPhase === 'work' ? 'Work' : 'Rest'}
+          </div>
+          <div className="text-3xl font-bold font-mono tabular-nums">{hiitSecondsLeft}s</div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setHiitRunning(!hiitRunning)}
+            className="h-9 rounded-xl bg-[#C6FF00] text-black font-bold px-4 text-xs"
+          >
+            {hiitRunning ? 'Pause' : 'Start'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setHiitRunning(false);
+              setHiitCurrentRound(1);
+              setHiitPhase('work');
+              setHiitSecondsLeft(hiitWorkSec);
+            }}
+            className="h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-medium"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
   );
+});
 
-  // Timestamp-accurate elapsed workout timer
+export const ActiveWorkoutPage: React.FC<Props> = ({
+  state,
+  onUpdateSession,
+  onCompleteSession,
+  onStartToday
+}) => {
+  const session = state.activeSession;
+  const [restEndAt, setRestEndAt] = useState<number | null>(null);
+  const [restTotalSec, setRestTotalSec] = useState<number>(60);
+  const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
+  const [visualEx, setVisualEx] = useState<Exercise | null>(null);
+  const [celebration, setCelebration] = useState<{ title: string; subtitle: string } | null>(null);
+
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [hiitOpen, setHiitOpen] = useState(false);
+  const [collapsedExercises, setCollapsedExercises] = useState<Record<number, boolean>>({});
+  const [swapPickerIdx, setSwapPickerIdx] = useState<number | null>(null);
+  const [addExerciseOpen, setAddExerciseOpen] = useState(false);
+  const [exerciseSearch, setExerciseSearch] = useState('');
+  const [muscleFilter, setMuscleFilter] = useState<'All' | MuscleGroup>('All');
+  const [catalogLimit, setCatalogLimit] = useState(24);
+  const [brokenGifs, setBrokenGifs] = useState<Record<string, boolean>>({});
+
+  const exerciseRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  const todaySleep = state.sleepLogs[getTodayISO()];
+  const readiness = calculateReadiness(todaySleep);
+
+  // Reset Add-Exercise pagination when search/filter changes
   useEffect(() => {
-    if (!session) {
-      setLiveElapsed(0);
-      return;
-    }
-    const sync = () => setLiveElapsed(elapsedSeconds(session));
-    sync();
-    if (session.status !== 'active') return;
-    const interval = setInterval(sync, 1000);
-    document.addEventListener('visibilitychange', sync);
+    setCatalogLimit(24);
+  }, [exerciseSearch, muscleFilter]);
+
+  // Lock body scroll when Add Exercise sheet is open
+  useEffect(() => {
+    if (!addExerciseOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', sync);
+      document.body.style.overflow = prev;
     };
-  }, [session?.id, session?.status, session?.startedAt, session?.pausedAt, session?.pausedMs]);
+  }, [addExerciseOpen]);
 
-  // Timestamp-accurate rest countdown timer
+  // Screen Wake Lock lifecycle
   useEffect(() => {
-    if (!restEndAt) {
-      setRestRemaining(0);
-      return;
-    }
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
-      setRestRemaining(left);
-      if (left <= 0) {
-        setRestEndAt(null);
-        haptic('success');
-        playTimerChime('rest_done');
+    let sentinel: WakeLockSentinel | null = null;
+    const requestLock = async () => {
+      if (!wakeLockActive || !('wakeLock' in navigator)) return;
+      try {
+        sentinel = await navigator.wakeLock.request('screen');
+      } catch {
+        // Ignore if battery saver blocks wake lock
       }
     };
-    tick();
-    const t = setInterval(tick, 250);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', tick);
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && wakeLockActive) requestLock();
     };
-  }, [restEndAt]);
+    if (wakeLockActive) {
+      requestLock();
+      document.addEventListener('visibilitychange', onVis);
+    }
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      sentinel?.release().catch(() => {});
+    };
+  }, [wakeLockActive]);
 
   const previousSetsByExercise = useMemo(() => {
     const map: Record<string, LoggedSet[]> = {};
@@ -302,6 +443,18 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     setRestEndAt(Date.now() + safeSec * 1000);
   };
 
+  const adjustRest = (deltaSec: number) => {
+    if (deltaSec > 0) {
+      setRestTotalSec((t) => t + deltaSec);
+    }
+    setRestEndAt((prev) => {
+      const next = (prev ?? Date.now()) + deltaSec * 1000;
+      return next <= Date.now() ? null : next;
+    });
+  };
+
+  const clearRest = () => setRestEndAt(null);
+
   const updateSet = (exIdx: number, setIdx: number, patch: Partial<LoggedSet>, autoRestSeconds = 60) => {
     const nextExercises = session.exercises.map((ex, i) => {
       if (i !== exIdx) return ex;
@@ -370,7 +523,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   };
 
   const swapExerciseInSession = (exIdx: number, newExId: string) => {
-    const replacement = EXERCISES.find((e) => e.id === newExId);
+    const replacement = EXERCISE_BY_ID.get(newExId);
     if (!replacement) return;
     haptic('tap');
     const prevSets = previousSetsByExercise[replacement.id];
@@ -470,10 +623,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   );
   const progressPct = totalSetsCount > 0 ? Math.round((completedSetsCount / totalSetsCount) * 100) : 0;
 
-  const mins = Math.floor(liveElapsed / 60);
-  const secs = liveElapsed % 60;
-  const restPct = restTotalSec > 0 ? Math.min(100, Math.round((restRemaining / restTotalSec) * 100)) : 0;
-
   return (
     <div className="max-w-2xl mx-auto space-y-4 pb-24">
       {/* Clean Sticky Header */}
@@ -496,9 +645,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
             <div className="text-right tabular-nums mr-1">
-              <div className="text-xs sm:text-sm font-bold font-mono">
-                {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
-              </div>
+              <WorkoutElapsedClock session={session} />
               <div className="text-[10px] text-[var(--text-muted)] font-mono">
                 {session.totalVolumeKg.toLocaleString()} kg
               </div>
@@ -636,132 +783,21 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Rest Timer Banner */}
-      {restRemaining > 0 && (
-        <div className="card overflow-hidden border-[var(--accent-border)]">
-          <div className="px-4 py-2.5 flex items-center justify-between gap-3 bg-[var(--accent-soft)]">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)]">
-              <Clock className="w-4 h-4 animate-pulse shrink-0" />
-              <span>Rest</span>
-              <span className="font-mono text-base font-bold tabular-nums">{restRemaining}s</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const next = (restEndAt ?? Date.now()) - 15000;
-                  if (next <= Date.now()) setRestEndAt(null);
-                  else setRestEndAt(next);
-                }}
-                className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]"
-              >
-                -15s
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRestTotalSec((t) => t + 15);
-                  setRestEndAt((prev) => (prev ?? Date.now()) + 15000);
-                }}
-                className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]"
-              >
-                +15s
-              </button>
-              <button
-                type="button"
-                onClick={() => setRestEndAt(null)}
-                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#C6FF00] text-black"
-              >
-                Skip
-              </button>
-            </div>
-          </div>
-          <div className="h-1 w-full bg-[var(--surface-elevated)]">
-            <div
-              className="h-full bg-[#C6FF00] transition-all duration-300"
-              style={{ width: `${restPct}%` }}
-            />
-          </div>
-        </div>
-      )}
+      {/* Isolated Rest Timer Banner */}
+      <RestTimerBanner
+        restEndAt={restEndAt}
+        restTotalSec={restTotalSec}
+        onAdjust={adjustRest}
+        onSkip={clearRest}
+      />
 
-      {/* Interval / Cardio Timer */}
-      {hiitOpen && (
-        <div className="card p-4 space-y-3 border-[var(--accent-border)]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
-              Interval Timer · Round {hiitCurrentRound}/{hiitRounds}
-            </div>
-            <div className="flex gap-1.5 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setHiitRunning(false);
-                  setHiitWorkSec(30);
-                  setHiitRestSec(60);
-                  setHiitRounds(8);
-                  setHiitCurrentRound(1);
-                  setHiitPhase('work');
-                  setHiitSecondsLeft(30);
-                }}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
-              >
-                30s / 60s
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setHiitRunning(false);
-                  setHiitWorkSec(60);
-                  setHiitRestSec(60);
-                  setHiitRounds(8);
-                  setHiitCurrentRound(1);
-                  setHiitPhase('work');
-                  setHiitSecondsLeft(60);
-                }}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] font-medium"
-              >
-                60s / 60s
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className={`text-xs font-bold uppercase ${hiitPhase === 'work' ? 'text-[var(--accent-text)]' : 'text-sky-500 dark:text-sky-400'}`}>
-                {hiitPhase === 'work' ? 'Work' : 'Rest'}
-              </div>
-              <div className="text-3xl font-bold font-mono tabular-nums">{hiitSecondsLeft}s</div>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setHiitRunning(!hiitRunning)}
-                className="h-9 rounded-xl bg-[#C6FF00] text-black font-bold px-4 text-xs"
-              >
-                {hiitRunning ? 'Pause' : 'Start'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setHiitRunning(false);
-                  setHiitCurrentRound(1);
-                  setHiitPhase('work');
-                  setHiitSecondsLeft(hiitWorkSec);
-                }}
-                className="h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 text-xs font-medium"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Isolated Interval Timer */}
+      {hiitOpen && <HiitTimerCard />}
 
       {/* Exercises */}
       <div className="space-y-4">
         {session.exercises.map((ex, exIdx) => {
-          const def = EXERCISES.find((e) => e.id === ex.exerciseId);
+          const def = EXERCISE_BY_ID.get(ex.exerciseId);
           const suggestion = def
             ? getProgressionSuggestion(
                 ex.exerciseId,
@@ -780,7 +816,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           const swapOptions: Exercise[] = def
             ? [
                 ...def.substitutions
-                  .map((id) => EXERCISES.find((e) => e.id === id))
+                  .map((id) => EXERCISE_BY_ID.get(id))
                   .filter((e): e is Exercise => !!e),
                 ...EXERCISES.filter(
                   (e) =>
@@ -806,13 +842,15 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => def && setVisualEx(def)}
-                  className="shrink-0 relative group"
+                  className="shrink-0 relative"
                   aria-label={`View ${ex.exerciseName} form GIF`}
                 >
                   {hasGif ? (
                     <img
                       src={def.gifUrl}
                       alt={ex.exerciseName}
+                      loading="lazy"
+                      decoding="async"
                       onError={() => setBrokenGifs((prev) => ({ ...prev, [ex.exerciseId]: true }))}
                       className="w-14 h-14 rounded-xl object-cover bg-[#F4F5F7] dark:bg-white/95 ring-1 ring-black/10 dark:ring-white/10 p-0.5"
                     />
@@ -869,7 +907,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
               {!isCollapsed && (
                 <div className="px-4 pb-4 space-y-3">
-                  {/* Action Row: Clear GIF/Form + Swap + Last Session */}
+                  {/* Action Row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {def && (
@@ -918,7 +956,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto overscroll-contain">
                         {swapOptions.map((opt) => (
                           <button
                             key={opt.id}
@@ -930,6 +968,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                               <img
                                 src={opt.gifUrl}
                                 alt={opt.name}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-9 h-9 rounded-lg object-cover bg-[#F4F5F7] dark:bg-white/95 shrink-0"
                               />
                             )}
@@ -951,7 +991,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     </div>
                   )}
 
-                  {/* Spacious 4-Column Set Table (Fits every mobile screen cleanly) */}
+                  {/* Spacious 4-Column Set Table */}
                   <div className="space-y-2">
                     <div className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 items-center text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1.5">
                       <div className="text-center">Set</div>
@@ -1081,14 +1121,14 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
         <Plus className="w-4 h-4 text-[var(--accent-text)]" /> Add Exercise
       </button>
 
-      {/* Add Exercise Modal */}
+      {/* Add Exercise Bottom Sheet */}
       {addExerciseOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:backdrop-blur-sm p-0 sm:p-4"
           onClick={() => setAddExerciseOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl space-y-3 max-h-[85dvh] flex flex-col"
+            className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl space-y-3 max-h-[85dvh] flex flex-col overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1110,7 +1150,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                 value={exerciseSearch}
                 onChange={(e) => setExerciseSearch(e.target.value)}
                 placeholder="Search exercise, muscle, or equipment..."
-                autoFocus
                 className="w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[var(--accent-border)] focus:outline-none pl-9 pr-3 py-2 text-sm text-[var(--text)]"
               />
             </div>
@@ -1132,8 +1171,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
               ))}
             </div>
 
-            <div className="overflow-y-auto space-y-1.5 flex-1 pr-1">
-              {filteredCatalog.map((ex) => (
+            <div className="overflow-y-auto overscroll-contain space-y-1.5 flex-1 pr-1">
+              {filteredCatalog.slice(0, catalogLimit).map((ex) => (
                 <button
                   key={ex.id}
                   type="button"
@@ -1144,6 +1183,8 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <img
                       src={ex.gifUrl}
                       alt={ex.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-10 h-10 rounded-lg object-cover bg-[#F4F5F7] dark:bg-white/95 shrink-0"
                     />
                   )}
@@ -1156,6 +1197,15 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   <Plus className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
                 </button>
               ))}
+              {filteredCatalog.length > catalogLimit && (
+                <button
+                  type="button"
+                  onClick={() => setCatalogLimit((n) => n + 24)}
+                  className="w-full h-9 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+                >
+                  Show more ({filteredCatalog.length - catalogLimit} remaining)
+                </button>
+              )}
               {filteredCatalog.length === 0 && (
                 <div className="py-8 text-center text-xs text-[var(--text-muted)]">
                   No matching exercises found.

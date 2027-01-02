@@ -205,8 +205,8 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full max-w-xl card rounded-t-2xl rounded-b-none sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4 max-h-[88dvh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:backdrop-blur-sm p-0 sm:p-4" onClick={onClose}>
+      <div className="w-full max-w-xl card rounded-t-2xl rounded-b-none sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 space-y-4 max-h-[88dvh] flex flex-col overscroll-contain" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
@@ -262,7 +262,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
         </div>
 
         {/* Categorized Checklist */}
-        <div className="overflow-y-auto space-y-4 pr-1 flex-1">
+        <div className="overflow-y-auto overscroll-contain space-y-4 pr-1 flex-1">
           {AISLE_ORDER.map((aisle) => {
             const items = grouped[aisle];
             if (!items) return null;
